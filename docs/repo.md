@@ -53,6 +53,11 @@ git commit -m "cosa ho fatto"
 git push -u origin feature/mio-lavoro
 ```
 
+> **Se `git clone` (o `git push`) dà `Permission denied (publickey)`:** la tua
+> chiave SSH non è caricata. O la carichi con `ssh-add ~/.ssh/id_ed25519`
+> (serve un ssh-agent attivo), oppure passi a HTTPS: `gh auth login`, poi
+> `git clone https://github.com/suzukiven0m/buby-travel.git`.
+
 7. Su GitHub: apri una **Pull Request** verso `master` e descrivi cosa hai
    fatto e perché.
 8. L'altro team **revisiona**: se chiede modifiche, fai commit extra sullo
