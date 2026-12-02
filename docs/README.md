@@ -1,0 +1,18 @@
+# docs/ — La documentazione (consegna obbligatoria)
+
+La documentazione è uno dei criteri di valutazione: va scritta **durante**
+il progetto, non tutta alla fine.
+
+## Cosa andrà qui
+
+| File | Contenuto | Chi lo cura |
+|------|-----------|-------------|
+| `dizionario_dati.md` | Ogni campo: nome, tipo, significato, esempio | Team Dati |
+| `architettura.md` | Schema dell'app: componenti e come si parlano | Team Web |
+| `istruzioni_installazione.md` | Come far partire il progetto da zero | Entrambi |
+| `report_analisi.md` | Risultati dell'analisi, pregi e limiti della AI | Team Dati |
+
+## Regola
+
+Ogni volta che si aggiunge un campo o si cambia una scelta tecnica,
+si aggiorna il documento corrispondente. Bastano poche righe, ma subito.

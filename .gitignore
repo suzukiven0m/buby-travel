@@ -1,0 +1,25 @@
+# Dati originali: possono essere grandi o riservati, non vanno su git.
+# Ognuno se li procura dal canale concordato col team.
+data/raw/*
+!data/raw/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Metadata del file manager
+.directory
+
+# Segreti (password del database, chiavi API): MAI su git
+.env
+
+# Frontend
+node_modules/
+dist/
+
+#development
+PLAN.md
+PROJECT_OBJECTIVES.md

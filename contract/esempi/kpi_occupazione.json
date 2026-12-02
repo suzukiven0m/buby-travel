@@ -1,0 +1,59 @@
+{
+  "riepilogo": {
+    "giorni": 92,
+    "camere_disponibili": 3312,
+    "camere_occupate": 2573,
+    "camere_fuori_servizio": 0,
+    "tasso_occupazione_pct": 77.69,
+    "ricavo_camere_eur": 531175.44,
+    "adr_eur": 206.44,
+    "revpar_eur": 160.38,
+    "arrivi": 579,
+    "partenze": 568,
+    "ospiti_presenti": 5463
+  },
+  "serie": [
+    {
+      "giorni": 30,
+      "camere_disponibili": 1080,
+      "camere_occupate": 759,
+      "camere_fuori_servizio": 0,
+      "tasso_occupazione_pct": 70.28,
+      "ricavo_camere_eur": 133911.93,
+      "adr_eur": 176.43,
+      "revpar_eur": 123.99,
+      "arrivi": 212,
+      "partenze": 204,
+      "ospiti_presenti": 1584,
+      "periodo": "2025-06-01"
+    },
+    {
+      "giorni": 31,
+      "camere_disponibili": 1116,
+      "camere_occupate": 918,
+      "camere_fuori_servizio": 0,
+      "tasso_occupazione_pct": 82.26,
+      "ricavo_camere_eur": 182935.62,
+      "adr_eur": 199.28,
+      "revpar_eur": 163.92,
+      "arrivi": 178,
+      "partenze": 178,
+      "ospiti_presenti": 1983,
+      "periodo": "2025-07-01"
+    },
+    {
+      "giorni": 31,
+      "camere_disponibili": 1116,
+      "camere_occupate": 896,
+      "camere_fuori_servizio": 0,
+      "tasso_occupazione_pct": 80.29,
+      "ricavo_camere_eur": 214327.89,
+      "adr_eur": 239.21,
+      "revpar_eur": 192.05,
+      "arrivi": 189,
+      "partenze": 186,
+      "ospiti_presenti": 1896,
+      "periodo": "2025-08-01"
+    }
+  ]
+}

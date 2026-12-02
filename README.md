@@ -1,0 +1,59 @@
+# Buby Travel — Progetto Laboratorio Integrato
+
+> Progetto didattico ITS Academy. Il cliente "Buby Group" è **fittizio**:
+> serve a simulare un vero progetto con due team che devono collaborare.
+
+## Chi fa cosa
+
+| Team | Compito | Cartelle di lavoro |
+|------|---------|--------------------|
+| **Dati / AI** (Data Analyst e AI Specialist) | Pulire i dati, analizzarli, elaborare testi ed email | `data/`, `pipeline/` |
+| **Web** (Web Solutions Architect) | Costruire il sito: database, API, interfaccia | `backend/`, `frontend/` |
+
+I due team si parlano tramite il **contratto dati** (`contract/`):
+un accordo scritto su *quali dati* vengono scambiati e *in quale formato*.
+
+## Mappa delle cartelle
+
+```
+buby/
+├── contract/     ← il contratto dati: schema + esempi (accordo tra i team)
+├── data/
+│   ├── raw/      ← dati originali, NON si modificano mai
+│   ├── clean/    ← dati puliti e ordinati (tabelle CSV)
+│   └── enriched/ ← testi elaborati dall'AI, formato JSONL per la ML
+├── pipeline/     ← script numerati: trasformano raw → clean → enriched
+├── backend/      ← API (FastAPI) + database PostgreSQL
+├── frontend/     ← interfaccia web: dashboard, ricerca, assistente
+└── docs/         ← dizionario dei dati, architettura, istruzioni
+```
+
+## Come si lavora, passo per passo
+
+1. **Settimana 1–2:** tutti insieme decidono il contratto dati (`contract/CONTRATTO.md`).
+   Il team Web intanto costruisce l'app usando i **dati finti** (mock) negli esempi.
+2. **Settimana 3–6:** il team Dati riempie `data/raw/`, scrive gli script in `pipeline/`
+   e produce i dati veri. Il team Web continua con i mock.
+3. **Settimana 7–8:** si sostituiscono i mock con i dati veri. Se il contratto è stato
+   rispettato, lo scambio è semplice. Poi: test, demo finale.
+
+**Regola d'oro:** il contratto si congela al SAL 1 (20 novembre).
+Dopo quella data, chi vuole cambiare qualcosa deve acordarsi con l'altro team.
+
+## Piccolo glossario
+
+- **Contratto dati:** documento che dice "ti mando questi campi, in questo formato".
+- **Mock:** dati finti ma con la forma giusta, per lavorare senza aspettare i dati veri.
+- **JSONL:** un file di testo dove ogni riga è un oggetto JSON completo.
+  Comodo per testi ed email elaborati: una riga = un messaggio.
+- **Pipeline:** catena di script. Ogni passo prende un file, lo trasforma, lo salva.
+- **KPI:** numeri che riassuntano l'andamento (es. tasso di occupazione, voto medio).
+
+## Obiettivi del caso Buby Travel (riassunto)
+
+1. Capire cosa influenza la soddisfazione e la reputazione degli ospiti.
+2. Prevedere la domanda e aiutare le decisioni sui prezzi.
+3. Dare alla direzione una dashboard (occupazione + reputazione) e un assistente
+   che aiuta a rispondere alle richieste degli ospiti.
+
+Dettagli completi: `PROJECT_OBJECTIVES.md` e il PDF della commessa.
