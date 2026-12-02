@@ -1,0 +1,16 @@
+# Una richiesta API passo per passo: GET /api/kpi/occupazione.
+shape: sequence_diagram
+
+browser: "Browser"
+router: "FastAPI — router kpi"
+pool: "db.py — pool connessioni"
+pg: "PostgreSQL (buby_travel_dw)"
+
+browser -> router: "GET /api/kpi/occupazione?struttura_id=S01&dal=2025-06-01&al=2025-08-31"
+router -> router: "valida i parametri\n(422 se dal > al)"
+router -> pool: "get_conn(): prende una connessione dal pool"
+pool -> pg: "SELECT ... date_trunc('mese', data) ... GROUP BY 1\n(sola lettura, timeout 15 s)"
+pg -> pool: "righe aggregate"
+pool -> router: "risultati, poi restituisce la connessione al pool"
+router -> router: "pydantic valida e serializza (KpiOccupazione)"
+router -> browser: "200 OK — JSON {riepilogo, serie}"

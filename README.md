@@ -28,6 +28,13 @@ buby/
 └── docs/         ← dizionario dei dati, architettura, istruzioni
 ```
 
+## Diagrammi (il progetto a colpo d'occhio)
+
+- [Architettura dell'app](docs/architettura.md) — componenti, una richiesta
+  API passo per passo, flusso della pipeline, schema del database
+- [Repo e collaborazione](docs/repo.md) — chi tocca cosa, workflow branch + PR
+- [Mini guida D2](docs/diagrams/README.md) — come modificare i diagrammi
+
 ## Come si lavora, passo per passo
 
 1. **Settimana 1–2:** tutti insieme decidono il contratto dati (`contract/CONTRATTO.md`).

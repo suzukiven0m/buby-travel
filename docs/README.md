@@ -8,7 +8,9 @@ il progetto, non tutta alla fine.
 | File | Contenuto | Chi lo cura |
 |------|-----------|-------------|
 | `dizionario_dati.md` | Ogni campo: nome, tipo, significato, esempio | Team Dati |
-| `architettura.md` | Schema dell'app: componenti e come si parlano | Team Web |
+| `architettura.md` | Schema dell'app: componenti e come si parlano (con diagrammi D2) | Team Web |
+| `repo.md` | Mappa del repo e workflow git: branch + PR | Entrambi |
+| `diagrams/` | Sorgenti D2 + SVG dei diagrammi, con mini guida per modificarli | Team Web |
 | `istruzioni_installazione.md` | Come far partire il progetto da zero | Entrambi |
 | `report_analisi.md` | Risultati dell'analisi, pregi e limiti della AI | Team Dati |
 

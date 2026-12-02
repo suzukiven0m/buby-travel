@@ -1,0 +1,28 @@
+# Come collaboriamo: branch + Pull Request (GitHub flow).
+# Branch principale: master. Non si lavora mai direttamente su master.
+direction: down
+
+locale: "Sul tuo computer (terminale)" {
+  clone: "1 · git clone git@github.com:suzukiven0m/buby-travel.git\n(solo la prima volta)"
+  pull: "2 · git pull origin master\n(parti sempre aggiornato)"
+  branch: "3 · git checkout -b feature/mio-lavoro\n(un branch per ogni attività)"
+  edit: "4 · modifica i file nelle cartelle del tuo team"
+  commit: "5 · git add . && git commit -m \"cosa ho fatto\""
+  push: "6 · git push -u origin feature/mio-lavoro"
+  after: "10 · git checkout master && git pull\n(il tuo lavoro ora è nel branch principale)"
+  clone -> pull -> branch -> edit -> commit -> push
+}
+
+github: "Su GitHub (browser)" {
+  pr: "7 · apri una Pull Request verso master\n(descrivi cosa hai fatto e perché)"
+  review: "8 · l'altro team revisiona e commenta"
+  merge: "9 · approvato → Merge pull request"
+  pr -> review
+  review -> merge: "approvata"
+}
+
+locale.push -> github.pr
+github.merge -> locale.after
+github.review -> locale.edit: "se chiede modifiche: commit extra\nsullo stesso branch, la PR si aggiorna" {
+  style.stroke-dash: 3
+}

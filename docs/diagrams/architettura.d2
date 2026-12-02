@@ -1,0 +1,67 @@
+# Vista d'insieme dell'app Buby Travel: chi fa cosa e come si parlano.
+# Colori: blu = team DA (dati), verde = team WSA (web), ambra = condiviso.
+direction: right
+
+classes: {
+  da: {
+    style.fill: "#dbeafe"
+    style.stroke: "#2563eb"
+  }
+  wsa: {
+    style.fill: "#dcfce7"
+    style.stroke: "#16a34a"
+  }
+  condiviso: {
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+}
+
+utente: "Visitatore" {
+  shape: person
+}
+
+frontend: "Frontend web — frontend/\n(da costruire: dashboard, ricerca, assistente)" {
+  class: wsa
+}
+
+backend: "Backend FastAPI — backend/app" {
+  class: wsa
+  routers: "5 router, 19 endpoint in sola lettura\nanagrafiche · prenotazioni · recensioni\nkpi · monitoraggio"
+  db: "db.py — pool psycopg2\ntransazioni read-only, timeout 15 s"
+  routers -> db: "query SQL"
+}
+
+dw: "PostgreSQL — schema buby_travel_dw\n(container docker: buby-postgres)" {
+  shape: cylinder
+  class: condiviso
+}
+
+pipeline: "Pipeline Prefect — pipeline/\nflow.py: estrae, pulisce, carica" {
+  class: da
+}
+
+sorgenti: "6 database sorgente\n(uno per struttura)\nin demo: generati dai CSV" {
+  shape: cylinder
+  class: da
+}
+
+contratto: "contract/CONTRATTO.md\nl'accordo tra i team su schema e formato" {
+  shape: document
+  class: condiviso
+}
+
+legenda: "Legenda ownership" {
+  style.fill: "#ffffff"
+  da: "Team DA (dati)" { class: da }
+  wsa: "Team WSA (web)" { class: wsa }
+  condiviso: "Condiviso / confine tra team" { class: condiviso }
+}
+
+utente -> frontend: "usa il sito"
+frontend -> backend: "HTTP + JSON\nGET /api/..."
+backend -> dw: "SQL in sola lettura"
+sorgenti -> pipeline: "extract"
+pipeline -> dw: "load (INSERT/UPDATE)"
+contratto -> pipeline: "schema da produrre" { style.stroke-dash: 3 }
+contratto -> backend: "schema atteso" { style.stroke-dash: 3 }

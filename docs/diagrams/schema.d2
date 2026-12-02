@@ -1,0 +1,73 @@
+# Le tabelle principali del data warehouse e come si collegano (FK).
+# Solo colonne chiave: il DDL completo è in pipeline/config.py.
+direction: right
+
+strutture: {
+  shape: sql_table
+  id_struttura: "CHAR(3)" {constraint: PK}
+  nome: "VARCHAR(60)"
+  comune: "VARCHAR(60)"
+  area: "VARCHAR(20)" {constraint: FK}
+  tipo_struttura: "VARCHAR(20)"
+  stelle: "SMALLINT"
+}
+
+camere: {
+  shape: sql_table
+  id_struttura: "CHAR(3)" {constraint: "PK, FK"}
+  tipologia: "VARCHAR(30)" {constraint: PK}
+  n_unita: "SMALLINT"
+  capienza_max: "SMALLINT"
+}
+
+prenotazioni: {
+  shape: sql_table
+  id_prenotazione: "VARCHAR(30)" {constraint: PK}
+  id_struttura: "CHAR(3)" {constraint: FK}
+  tipologia: "VARCHAR(30)" {constraint: FK}
+  check_in: "DATE"
+  check_out: "DATE"
+  notti: "SMALLINT"
+  canale: "VARCHAR(30)" {constraint: FK}
+  stato: "confermata | cancellata | no-show"
+  importo_totale_eur: "NUMERIC(10,2)"
+}
+
+occupazione_giornaliera: {
+  shape: sql_table
+  id_struttura: "CHAR(3)" {constraint: "PK, FK"}
+  data: "DATE" {constraint: PK}
+  camere_disponibili: "SMALLINT"
+  camere_occupate: "SMALLINT"
+  ricavo_camere_eur: "NUMERIC(10,2)"
+  tasso_occupazione_pct: "NUMERIC(5,2)"
+  adr_eur: "NUMERIC(10,2)"
+}
+
+recensioni: {
+  shape: sql_table
+  id_recensione: "VARCHAR(40)" {constraint: PK}
+  id_prenotazione: "VARCHAR(30)" {constraint: FK}
+  data_recensione: "DATE"
+  voto_10: "NUMERIC(3,1) — NULL = solo testo"
+  piattaforma: "VARCHAR(30)"
+  testo: "TEXT"
+}
+
+scarti: {
+  shape: sql_table
+  id: "BIGSERIAL" {constraint: PK}
+  tabella: "VARCHAR(30)"
+  fonte: "VARCHAR(40)"
+  motivo: "TEXT"
+  raw_record: "JSONB"
+}
+
+camere.id_struttura -> strutture.id_struttura: "FK"
+prenotazioni.id_struttura -> camere.id_struttura: "FK (id_struttura, tipologia)"
+occupazione_giornaliera.id_struttura -> strutture.id_struttura: "FK"
+recensioni.id_prenotazione -> prenotazioni.id_prenotazione: "FK"
+
+note: "Da sapere:\n· scarti = righe scartate dalla pipeline, con il record originale in JSONB\n· v_recensioni = vista recensioni + struttura/camera, usata dall'API\n· altre tabelle: aree, paesi, trattamenti, canali, promozioni,\n  listino, stagionalita, eventi — DDL completo in pipeline/config.py" {
+  shape: text
+}
