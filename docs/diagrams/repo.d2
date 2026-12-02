@@ -1,0 +1,60 @@
+# Mappa del repository: chi tocca cosa.
+direction: down
+
+classes: {
+  da: {
+    style.fill: "#dbeafe"
+    style.stroke: "#2563eb"
+  }
+  wsa: {
+    style.fill: "#dcfce7"
+    style.stroke: "#16a34a"
+  }
+  condiviso: {
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+}
+
+repo: "buby-travel — github.com/suzukiven0m/buby-travel" {
+  style.fill: "#ffffff"
+  data: "data/\nraw · clean · enriched\ni dati del progetto" {
+    class: da
+  }
+  pipeline: "pipeline/\nETL Prefect + database demo" {
+    class: da
+  }
+  backend: "backend/\nAPI FastAPI + test" {
+    class: wsa
+  }
+  frontend: "frontend/\ninterfaccia web (da costruire)" {
+    class: wsa
+  }
+  contract: "contract/\nCONTRATTO.md + esempi JSON\nil patto tra i team" {
+    class: condiviso
+  }
+  docs: "docs/\ndizionario_dati → DA\napi · architettura → WSA" {
+    class: condiviso
+  }
+  root: "README.md · PROJECT_OBJECTIVES.md\nobiettivi e regole del gioco" {
+    class: condiviso
+  }
+}
+
+legenda: "Legenda ownership" {
+  style.fill: "#ffffff"
+  da: "Team DA (dati)" { class: da }
+  wsa: "Team WSA (web)" { class: wsa }
+  condiviso: "Condiviso / confine tra team" { class: condiviso }
+}
+
+regola: "Regola d'oro: ogni team lavora nelle proprie cartelle.\nIl contratto si cambia solo insieme, mai da soli.\nPrima di iniziare: git pull. Poi branch + PR (vedi git.svg)." {
+  shape: text
+}
+
+repo.pipeline -> repo.contract: "produce i dati secondo il contratto" {
+  style.stroke-dash: 3
+}
+repo.backend -> repo.contract: "legge lo schema dal contratto" {
+  style.stroke-dash: 3
+}

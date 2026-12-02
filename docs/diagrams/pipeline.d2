@@ -1,0 +1,74 @@
+# Il viaggio dei dati: dai 6 database sorgente al data warehouse unico.
+# Fedele a pipeline/flow.py (flow "buby_travel_etl_multi_db").
+direction: down
+
+classes: {
+  da: {
+    style.fill: "#dbeafe"
+    style.stroke: "#2563eb"
+  }
+  condiviso: {
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+}
+
+sorgenti: "6 database sorgente (uno per struttura)\ndemo: crea_database_demo.py li genera dai CSV in pipeline/data/" {
+  shape: cylinder
+  class: da
+}
+
+estrazione: "Estrazione" {
+  class: da
+  extract: "extract_sources\nlegge ogni DB, report OK/errore per fonte"
+  merge: "merge_sources\nunisce le fonti in un dataset per tabella"
+  extract -> merge
+}
+
+profile: "profile_data\nfotografia della qualità dei dati" {
+  class: da
+}
+
+pulizia: "Pulizia" {
+  class: da
+  formati: "standardize_formats\ndate, importi, interi, voti, periodi"
+  categoriche: "clean_categoricals\nspazi, maiuscole, refusi, alias"
+  mancanti: "handle_missing_values\nuna strategia per colonna"
+  outlier: "handle_numeric_outliers\nlimiti rigidi + flag IQR"
+  regole: "check_business_rules\nregole logiche (es. occupate ≤ disponibili)"
+  formati -> categoriche -> mancanti -> outlier -> regole
+}
+
+quarantena: "quarantine_rejected\nsepara le righe da scartare" {
+  class: da
+}
+
+validazione: "validate_data\ncontrollo finale prima del carico" {
+  class: da
+}
+
+load: "load_data\nINSERT/UPDATE nel database unico" {
+  class: da
+}
+
+log: "log_execution\nSUCCESS · PARTIAL · ERROR" {
+  class: da
+}
+
+dw: "PostgreSQL — buby_travel_dw" {
+  class: condiviso
+  tabelle: "tabelle dati\n(strutture, prenotazioni, occupazione, recensioni, ...)"
+  scarti: "scarti\nrighe scartate + record originale (JSONB)"
+  runs: "pipeline_runs\nun record per ogni esecuzione"
+}
+
+sorgenti -> estrazione.extract
+estrazione.merge -> profile
+profile -> pulizia.formati
+pulizia.regole -> quarantena
+quarantena -> validazione: "righe valide"
+quarantena -> dw.scarti: "righe scartate (con motivo)"
+validazione -> load
+load -> dw.tabelle
+load -> log
+log -> dw.runs
