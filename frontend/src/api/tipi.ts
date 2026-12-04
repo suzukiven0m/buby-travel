@@ -1,0 +1,139 @@
+// Forme di risposta del backend: rispecchiano backend/app/schemas.py.
+// Date = stringhe ISO AAAA-MM-GG, Decimal = number.
+
+export interface Pagina<T> {
+  totale: number
+  page: number
+  page_size: number
+  risultati: T[]
+}
+
+export interface Struttura {
+  id_struttura: string
+  nome: string
+  comune: string
+  provincia: string
+  area: string
+  tipo_struttura: string
+  stelle: number | null
+  unita_totali: number
+}
+
+export interface Canale {
+  canale: string
+  tipo: string
+  commissione_pct: number
+}
+
+export interface Prenotazione {
+  id_prenotazione: string
+  id_struttura: string
+  tipologia: string
+  data_prenotazione: string
+  check_in: string
+  check_out: string
+  notti: number
+  lead_time_giorni: number
+  totale_ospiti: number
+  codice_trattamento: string
+  canale: string
+  codice_promo: string | null
+  importo_totale_eur: number
+  prezzo_medio_notte_eur: number
+  stato: string
+  cancellata: boolean
+  data_cancellazione: string | null
+  codice_paese: string
+  codice_cliente: string
+}
+
+export interface Recensione {
+  id_recensione: string
+  id_prenotazione: string
+  data_recensione: string
+  giorni_dopo_check_out: number
+  voto_10: number | null
+  voto_originale: string | null
+  piattaforma: string
+  titolo: string | null
+  testo: string | null
+  id_struttura: string
+  struttura: string
+  tipologia: string
+  check_in: string
+  check_out: string
+  canale: string
+}
+
+// --- KPI occupazione ---
+export interface OccupazioneMetriche {
+  giorni: number
+  camere_disponibili: number
+  camere_occupate: number
+  camere_fuori_servizio: number
+  tasso_occupazione_pct: number | null
+  ricavo_camere_eur: number
+  adr_eur: number | null
+  revpar_eur: number | null
+  arrivi: number
+  partenze: number
+  ospiti_presenti: number
+}
+
+export interface OccupazionePunto extends OccupazioneMetriche {
+  periodo: string
+}
+
+export interface OccupazioneKpi {
+  riepilogo: OccupazioneMetriche
+  serie: OccupazionePunto[]
+}
+
+// --- KPI reputazione ---
+export interface ReputazioneKpi {
+  riepilogo: {
+    num_recensioni: number
+    num_con_voto: number
+    voto_medio: number | null
+  }
+  fasce: { fascia: string; num_recensioni: number }[]
+  per_piattaforma: {
+    piattaforma: string
+    num_recensioni: number
+    voto_medio: number | null
+  }[]
+  per_struttura: {
+    id_struttura: string
+    struttura: string
+    num_recensioni: number
+    voto_medio: number | null
+  }[]
+  serie: { periodo: string; num_recensioni: number; voto_medio: number | null }[]
+}
+
+// --- KPI domanda ---
+export interface DomandaKpi {
+  riepilogo: {
+    num_prenotazioni: number
+    num_cancellate: number
+    tasso_cancellazione_pct: number | null
+    notti_totali: number
+    notti_medie: number | null
+    lead_time_medio_giorni: number | null
+    importo_totale_eur: number
+    prezzo_medio_notte_eur: number | null
+  }
+  mix_canale: {
+    canale: string
+    num_prenotazioni: number
+    notti: number
+    importo_eur: number
+    quota_pct: number
+  }[]
+  mix_paese: { codice_paese: string; num_prenotazioni: number; quota_pct: number }[]
+  mix_trattamento: {
+    codice_trattamento: string
+    num_prenotazioni: number
+    quota_pct: number
+  }[]
+}
