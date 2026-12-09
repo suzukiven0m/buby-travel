@@ -95,7 +95,8 @@ def reputazione(
     per_piattaforma = query(
         conn,
         sql.SQL(
-            "SELECT piattaforma, count(*) AS num_recensioni, ROUND(AVG(voto_10), 2) AS voto_medio"
+            "SELECT piattaforma, count(*) AS num_recensioni, count(voto_10) AS num_con_voto,"
+            " ROUND(AVG(voto_10), 2) AS voto_medio"
             " FROM {frm}{cond} GROUP BY piattaforma ORDER BY num_recensioni DESC, piattaforma"
         ).format(frm=frm, cond=cond),
         params,
@@ -112,7 +113,7 @@ def reputazione(
         conn,
         sql.SQL(
             "SELECT date_trunc(%s, data_recensione)::date AS periodo, count(*) AS num_recensioni,"
-            " ROUND(AVG(voto_10), 2) AS voto_medio FROM {frm}{cond} GROUP BY 1 ORDER BY 1"
+            " count(voto_10) AS num_con_voto, ROUND(AVG(voto_10), 2) AS voto_medio FROM {frm}{cond} GROUP BY 1 ORDER BY 1"
         ).format(frm=frm, cond=cond),
         [_TRUNC[granularita], *params],
     )

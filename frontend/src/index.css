@@ -48,3 +48,20 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Rispetta chi ha imposto "riduci movimento" nel sistema.
+   Questo blocco azzera le transizioni/animazioni CSS; le animazioni dei grafici
+   Recharts (SVG, pilotate da JS) sono disattivate a parte con isAnimationActive={false}
+   sulle serie: i due meccanismi sono complementari, non ridondanti. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

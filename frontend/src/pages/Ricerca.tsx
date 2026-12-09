@@ -110,19 +110,21 @@ export default function Ricerca({
       "prezzo_medio_notte_eur",
       "importo_totale_eur",
     ];
+    // virgolette interne raddoppiate secondo RFC 4180, altrimenti il CSV si rompe
+    const csvQuoted = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = [
       headers.join(","),
       ...result.risultati.map((b) =>
         [
           b.id_prenotazione,
           b.id_struttura,
-          `"${getStrutturaNome(b.id_struttura, list)}"`,
+          csvQuoted(getStrutturaNome(b.id_struttura, list)),
           b.check_in,
           b.check_out,
           b.notti,
           b.stato,
-          `"${b.canale}"`,
-          `"${b.tipologia}"`,
+          csvQuoted(b.canale),
+          csvQuoted(b.tipologia),
           b.codice_trattamento,
           b.codice_paese,
           b.lead_time_giorni,

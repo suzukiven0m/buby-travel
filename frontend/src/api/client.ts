@@ -4,6 +4,7 @@ import {
   MONTAGNA_IDS,
 } from "../data/properties";
 import { DEMO_GUEST_REQUESTS } from "../data/corpusInsights";
+import { loadSession } from "../session";
 import type {
   Canale,
   DomandaKpi,
@@ -118,8 +119,9 @@ function inferRoleFromEmail(email: string): string {
 
 /**
  * Tenta POST /api/auth/login (quando il collega lo aggiungerà al backend).
- * Se il backend di buby-travel risponde 404/405 (non ancora implementato),
- * attiva una sessione demo locale per poter usare subito la Control Room.
+ * Se il backend di buby-travel risponde 404/405 (non ancora implementato)
+ * o il proxy Vite restituisce 5xx (backend spento), attiva una sessione demo
+ * locale per poter usare subito la Control Room.
  */
 export async function login(email: string, password: string): Promise<LoginResponse> {
   try {
@@ -130,7 +132,10 @@ export async function login(email: string, password: string): Promise<LoginRespo
     token = result.access_token;
     return result;
   } catch (err) {
-    if (err instanceof ApiError && (err.status === 404 || err.status === 405)) {
+    if (
+      err instanceof ApiError &&
+      (err.status === 404 || err.status === 405 || err.status >= 500)
+    ) {
       const demoToken = `demo-${Date.now()}`;
       token = demoToken;
       return {
@@ -417,19 +422,22 @@ export async function getReputazioneScope(params: {
     }
     for (const p of r.per_piattaforma) {
       const prev = piattMap.get(p.piattaforma) ?? { num: 0, sumVoto: 0, nVoto: 0 };
+      // peso = recensioni CON voto (voto_medio è calcolato solo su quelle), non tutte
+      const peso = p.num_con_voto ?? p.num_recensioni;
       piattMap.set(p.piattaforma, {
         num: prev.num + p.num_recensioni,
-        sumVoto: prev.sumVoto + (p.voto_medio ?? 0) * p.num_recensioni,
-        nVoto: prev.nVoto + (p.voto_medio !== null ? p.num_recensioni : 0),
+        sumVoto: prev.sumVoto + (p.voto_medio ?? 0) * peso,
+        nVoto: prev.nVoto + (p.voto_medio !== null ? peso : 0),
       });
     }
     perStruttura.push(...r.per_struttura);
     for (const pt of r.serie) {
       const prev = serieMap.get(pt.periodo) ?? { num: 0, sumVoto: 0, nVoto: 0 };
+      const peso = pt.num_con_voto ?? pt.num_recensioni;
       serieMap.set(pt.periodo, {
         num: prev.num + pt.num_recensioni,
-        sumVoto: prev.sumVoto + (pt.voto_medio ?? 0) * pt.num_recensioni,
-        nVoto: prev.nVoto + (pt.voto_medio !== null ? pt.num_recensioni : 0),
+        sumVoto: prev.sumVoto + (pt.voto_medio ?? 0) * peso,
+        nVoto: prev.nVoto + (pt.voto_medio !== null ? peso : 0),
       });
     }
   }
@@ -461,6 +469,36 @@ export async function getReputazioneScope(params: {
   };
 }
 
+// Il backend limita page_size a 200 (db.py): per le pagine profonde dello scope
+// area scarichiamo pagine successive finché non abbiamo le righe che servono al merge.
+async function primeRighePerStruttura<T>(
+  path: string,
+  rest: QueryParams,
+  id: string,
+  needed: number,
+): Promise<Pagina<T>> {
+  const first = await request<Pagina<T>>(
+    `${path}${queryString({ ...rest, struttura_id: id, page: 1, page_size: Math.min(200, needed) })}`,
+  );
+  const risultati = [...first.risultati];
+  const target = Math.min(needed, first.totale);
+  // pagine successive in parallelo: niente attesa sequenziale sulle pagine profonde.
+  // se il backend è incoerente (totale > righe reali) il risultato può essere corto:
+  // meglio restituire meno righe che ciclare all'infinito.
+  const restanti = Math.ceil((target - risultati.length) / 200);
+  if (restanti > 0) {
+    const pagine = await Promise.all(
+      Array.from({ length: restanti }, (_, k) =>
+        request<Pagina<T>>(
+          `${path}${queryString({ ...rest, struttura_id: id, page: k + 2, page_size: 200 })}`,
+        ),
+      ),
+    );
+    for (const p of pagine) risultati.push(...p.risultati);
+  }
+  return { ...first, risultati };
+}
+
 export type PrenotazioniQuery = {
   scope?: string;
   dal?: string;
@@ -485,16 +523,7 @@ export async function listPrenotazioni(params: PrenotazioniQuery): Promise<Pagin
   const pageSize = rest.page_size ?? 50;
   const needed = page * pageSize;
   const pages = await Promise.all(
-    ids.map((id) =>
-      request<Pagina<Prenotazione>>(
-        `/api/prenotazioni${queryString({
-          ...rest,
-          struttura_id: id,
-          page: 1,
-          page_size: Math.min(200, needed),
-        })}`,
-      ),
-    ),
+    ids.map((id) => primeRighePerStruttura<Prenotazione>("/api/prenotazioni", rest, id, needed)),
   );
 
   const totale = pages.reduce((s, p) => s + p.totale, 0);
@@ -535,14 +564,7 @@ export async function listRecensioni(params: {
   const pageSize = rest.page_size ?? 50;
   const pages = await Promise.all(
     ids.map((id) =>
-      request<Pagina<Recensione>>(
-        `/api/recensioni${queryString({
-          ...rest,
-          struttura_id: id,
-          page: 1,
-          page_size: Math.min(200, page * pageSize),
-        })}`,
-      ),
+      primeRighePerStruttura<Recensione>("/api/recensioni", rest, id, page * pageSize),
     ),
   );
   const totale = pages.reduce((s, p) => s + p.totale, 0);
@@ -608,6 +630,10 @@ export async function patchGuestRequest(
     return { item, isDemoFallback: false };
   } catch (err) {
     if (err instanceof ApiError && (err.status === 404 || err.status === 405 || err.status === 0)) {
+      // anche in demo il ruolo è rispettato: property_manager non può inviare/modificare
+      if (loadSession()?.role === "property_manager") {
+        throw new ApiError(403, "forbidden", "Ruolo property_manager: invio e modifica disabilitati (demo).");
+      }
       const idx = demoInboxStore.findIndex((x) => x.id === id);
       if (idx === -1) throw new ApiError(404, "not_found", "Richiesta demo non trovata.");
       demoInboxStore[idx] = { ...demoInboxStore[idx], ...update };

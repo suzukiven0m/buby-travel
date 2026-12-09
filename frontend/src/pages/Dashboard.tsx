@@ -698,6 +698,7 @@ export default function Dashboard({
                             yAxisId="left"
                             type="monotone"
                             dataKey="ricavo"
+                            isAnimationActive={false}
                             name="Ricavo (€)"
                             fill="url(#revGrad)"
                             stroke="#0d9488"
@@ -707,6 +708,7 @@ export default function Dashboard({
                             yAxisId="right"
                             type="monotone"
                             dataKey="occPct"
+                            isAnimationActive={false}
                             name="Occupazione (%)"
                             stroke="#0f172a"
                             strokeWidth={2}
@@ -722,6 +724,7 @@ export default function Dashboard({
                           <Line
                             type="monotone"
                             dataKey="adr"
+                            isAnimationActive={false}
                             name="ADR (€)"
                             stroke="#0284c7"
                             strokeWidth={2.5}
@@ -730,6 +733,7 @@ export default function Dashboard({
                           <Line
                             type="monotone"
                             dataKey="revpar"
+                            isAnimationActive={false}
                             name="RevPAR (€)"
                             stroke="#f59e0b"
                             strokeWidth={2}
@@ -742,10 +746,11 @@ export default function Dashboard({
                           <YAxis tick={{ fontSize: 11 }} />
                           <Tooltip formatter={(val) => int.format(Number(val ?? 0))} />
                           <Legend />
-                          <Bar dataKey="presenze" name="Ospiti presenti" fill="#0d9488" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="presenze" name="Ospiti presenti" isAnimationActive={false} fill="#0d9488" radius={[4, 4, 0, 0]} />
                           <Line
                             type="monotone"
                             dataKey="arrivi"
+                            isAnimationActive={false}
                             name="Arrivi"
                             stroke="#0284c7"
                             strokeWidth={2}
@@ -754,6 +759,7 @@ export default function Dashboard({
                           <Line
                             type="monotone"
                             dataKey="partenze"
+                            isAnimationActive={false}
                             name="Partenze"
                             stroke="#f59e0b"
                             strokeWidth={2}
@@ -795,7 +801,7 @@ export default function Dashboard({
                       <Tooltip
                         formatter={(val) => `${Number(val ?? 0).toFixed(2)}%`}
                       />
-                      <Bar dataKey="quota" name="Quota %" radius={[0, 6, 6, 0]}>
+                      <Bar dataKey="quota" name="Quota %" isAnimationActive={false} radius={[0, 6, 6, 0]}>
                         {channelChartData.map((_, i) => (
                           <Cell key={i} fill={CHANNEL_COLORS[i % CHANNEL_COLORS.length]} />
                         ))}
@@ -969,6 +975,9 @@ export default function Dashboard({
                     Media periodo attuale:{" "}
                     <strong>{domanda.riepilogo.lead_time_medio_giorni ?? "—"} giorni</strong> ·
                     Soggiorno medio: <strong>{domanda.riepilogo.notti_medie ?? "—"} notti</strong>
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Bucket sotto: curva didattica illustrativa, non calcolata dai dati del periodo.
                   </p>
                 </div>
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">

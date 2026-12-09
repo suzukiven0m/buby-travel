@@ -31,6 +31,7 @@ const TABS: Array<{ id: AppTab; label: string; subtitle: string }> = [
 export default function App({ session, onLogout }: { session: Session; onLogout: () => void }) {
   const [tab, setTab] = useState<AppTab>("dashboard");
   const [strutture, setStrutture] = useState<Struttura[]>(CANONICAL_STRUTTURE);
+  const [struttureLocali, setStruttureLocali] = useState(false);
   const [scope, setScope] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [disclosuresOpen, setDisclosuresOpen] = useState(false);
@@ -39,9 +40,11 @@ export default function App({ session, onLogout }: { session: Session; onLogout:
     getStrutture()
       .then((list) => {
         if (list.length) setStrutture(list);
+        else setStruttureLocali(true);
       })
       .catch(() => {
         // Mantiene CANONICAL_STRUTTURE (6 strutture da pipeline/data/strutture.csv)
+        setStruttureLocali(true);
       });
   }, []);
 
@@ -84,6 +87,14 @@ export default function App({ session, onLogout }: { session: Session; onLogout:
                 {session.demoMode && (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
                     Auth demo
+                  </span>
+                )}
+                {struttureLocali && (
+                  <span
+                    className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+                    title="Backend non raggiungibile: elenco strutture dal file canonico locale"
+                  >
+                    Strutture locali
                   </span>
                 )}
               </div>

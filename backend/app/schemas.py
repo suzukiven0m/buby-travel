@@ -205,6 +205,7 @@ class FasciaVoto(BaseModel):
 class ReputazionePerPiattaforma(BaseModel):
     piattaforma: str
     num_recensioni: int
+    num_con_voto: int = 0
     voto_medio: float | None = None
 
 
@@ -218,6 +219,7 @@ class ReputazionePerStruttura(BaseModel):
 class ReputazionePunto(BaseModel):
     periodo: date
     num_recensioni: int
+    num_con_voto: int = 0
     voto_medio: float | None = None
 
 

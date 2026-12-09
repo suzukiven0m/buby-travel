@@ -129,6 +129,7 @@ export interface ReputazioneKpi {
   per_piattaforma: {
     piattaforma: string;
     num_recensioni: number;
+    num_con_voto?: number;
     voto_medio: number | null;
   }[];
   per_struttura: {
@@ -137,7 +138,7 @@ export interface ReputazioneKpi {
     num_recensioni: number;
     voto_medio: number | null;
   }[];
-  serie: { periodo: string; num_recensioni: number; voto_medio: number | null }[];
+  serie: { periodo: string; num_recensioni: number; num_con_voto?: number; voto_medio: number | null }[];
 }
 
 // --- KPI Domanda ---

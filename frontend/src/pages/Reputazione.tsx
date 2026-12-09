@@ -191,7 +191,7 @@ export default function Reputazione({
                 Voto Medio (/10)
               </p>
               <p className="mt-2 font-mono text-2xl font-bold text-teal-700">
-                {kpi.riepilogo.voto_medio !== null ? kpi.riepilogo.voto_medio.toFixed(2) : "—"}
+                {kpi.riepilogo.voto_medio === null ? "—" : kpi.riepilogo.voto_medio.toFixed(2)}
               </p>
               <p className="mt-1 text-[11px] text-slate-400">Media normalizzata 0–10</p>
             </div>
@@ -243,7 +243,7 @@ export default function Reputazione({
                       <XAxis dataKey="fascia" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
-                      <Bar dataKey="num_recensioni" name="Recensioni" fill="#0d9488" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="num_recensioni" name="Recensioni" isAnimationActive={false} fill="#0d9488" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -267,8 +267,8 @@ export default function Reputazione({
                       <YAxis yAxisId="right" orientation="right" domain={[0, 10]} tick={{ fontSize: 11 }} />
                       <Tooltip />
                       <Legend />
-                      <Bar yAxisId="left" dataKey="num_recensioni" name="Recensioni" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
-                      <Line yAxisId="right" type="monotone" dataKey="voto_medio" name="Voto medio" stroke="#0d9488" strokeWidth={2.5} />
+                      <Bar yAxisId="left" dataKey="num_recensioni" name="Recensioni" isAnimationActive={false} fill="#cbd5e1" radius={[4, 4, 0, 0]} />
+                      <Line yAxisId="right" type="monotone" dataKey="voto_medio" name="Voto medio" isAnimationActive={false} stroke="#0d9488" strokeWidth={2.5} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 )}
@@ -340,7 +340,7 @@ export default function Reputazione({
                       <div key={p.piattaforma} className="flex justify-between">
                         <span className="font-medium text-slate-700">{p.piattaforma}</span>
                         <span className="font-mono text-slate-600">
-                          {p.num_recensioni} · {p.voto_medio !== null ? `${p.voto_medio}/10` : "—"}
+                          {p.num_recensioni} · {p.voto_medio === null ? "—" : `${p.voto_medio}/10`}
                         </span>
                       </div>
                     ))}
@@ -426,7 +426,7 @@ export default function Reputazione({
                           {r.id_struttura} · {r.struttura}
                         </span>
                         <span className="font-mono text-xs font-bold text-slate-900">
-                          {r.voto_10 !== null ? `${r.voto_10.toFixed(1)}/10` : "s.v."}
+                          {r.voto_10 === null ? "s.v." : `${r.voto_10.toFixed(1)}/10`}
                         </span>
                       </div>
                       <h4 className="mt-2 text-xs font-bold text-slate-900">
