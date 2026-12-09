@@ -164,9 +164,12 @@ Colonne: `id_recensione, id_prenotazione, data_recensione, voto, piattaforma, ti
 
 ## Sentiment analysis delle recensioni (`sentiment.py`)
 
-La logica è quella del notebook `sentiment_colab.ipynb`, **copiata senza modifiche**: regole, parole
-chiave, categorie, soglie, i tre modelli Hugging Face (cardiffnlp, mDeBERTa zero-shot, nlptown) e il
-modello addestrato v3, se presente. Cambia solo dove vanno i risultati: non più CSV o JSON, ma il database.
+La logica è quella del notebook `sentiment_colab.ipynb` **in master (dopo PR #7)**, allineata: regole,
+parole chiave, categorie, soglie, i tre modelli Hugging Face (cardiffnlp, mDeBERTa zero-shot, nlptown) e il
+modello addestrato v3, se presente. Include la correzione dei voti espliciti ("hotel 4 stelle" è la
+categoria dell'hotel, non un voto). Cambia solo dove vanno i risultati: non più CSV o JSON, ma il database.
+Per cambiare regole o soglie bisogna modificarle **sia qui sia nel notebook**, altrimenti l'impronta della
+cache diverge e i testi vengono rianalizzati.
 
 | Nel notebook | Nella pipeline |
 |---|---|
@@ -176,9 +179,14 @@ modello addestrato v3, se presente. Cambia solo dove vanno i risultati: non più
 
 - **Quando gira**: dopo la pulizia e la quarantena, prima di validazione e salvataggio. Analizza il
   testo già pulito, con email e telefoni oscurati.
-- **Cache**: `risultati_sentiment/cache_analisi.json`, nello stesso formato del notebook. I testi già
-  analizzati non si rifanno e i modelli si caricano solo se ci sono testi nuovi. Se copi in
-  `risultati_sentiment/` la cache già calcolata dal notebook, quei testi non vengono rianalizzati.
+- **Cache**: `risultati_sentiment/cache_analisi.json`, **stessa impronta del notebook (formato 9)**:
+  modelli, categorie, soglie, regole (hash delle espressioni regolari) e file del modello addestrato
+  (nome, dimensione, data di modifica). I testi già analizzati non si rifanno e i modelli si caricano
+  solo se ci sono testi nuovi. Se copi in `risultati_sentiment/` la cache già calcolata dal notebook,
+  quei testi non vengono rianalizzati. Cambiando modelli, soglie o regole l'impronta cambia da sola e la
+  cache si ricalcola (mai risultati vecchi); una cache illeggibile viene ricreata. Per scambiare la cache
+  con il modello addestrato presente, copia la cartella `modelli/` preservando le date dei file
+  (`cp -p` / `rsync -t`): l'impronta usa nome, dimensione e data di modifica.
 - **Modello addestrato**: copia la cartella `modelli/sentiment_ft_v3` nella cartella della pipeline
   (oppure indica il percorso in `SENTIMENT_MODEL_FT`). Se manca, il sentiment complessivo viene da
   regole e nlptown, come nel notebook.
@@ -186,6 +194,9 @@ modello addestrato v3, se presente. Cambia solo dove vanno i risultati: non più
   download): con `SENTIMENT_ERROR_POLICY=skip` (predefinito) i dati si caricano lo stesso,
   l'esecuzione risulta `PARTIAL` e il sentiment già salvato **non viene cancellato**. Con `fail` la
   pipeline si ferma. `SENTIMENT_ENABLED=0` disattiva il passo.
+- **Dipendenze facoltative**: `torch`, `transformers`, `accelerate`, `sentencepiece`, `protobuf` sono
+  commentati in `requirements.txt`. Senza di essi la pipeline carica le recensioni senza sentiment
+  (policy `skip`, esecuzione `PARTIAL`); installali per analizzare i testi.
 - **Tempi**: la prima volta i modelli vengono scaricati (qualche GB in tutto). Sulla CPU, 300 recensioni nuove
   richiedono circa un'ora; i rilanci successivi usano la cache.
 

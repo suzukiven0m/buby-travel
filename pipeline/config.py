@@ -304,9 +304,6 @@ SENTIMENT_DIR = os.path.abspath(os.getenv("SENTIMENT_DIR", os.path.join(BASE_DIR
 # il sentiment complessivo viene da regole + nlptown (come nel notebook)
 _FT = os.getenv("SENTIMENT_MODEL_FT", os.path.join("modelli", "sentiment_ft_v3"))
 SENTIMENT_MODEL_FT = Path(_FT) if os.path.isabs(_FT) else Path(BASE_DIR) / _FT
-# Nell'impronta della cache il percorso va scritto come nel notebook (relativo), altrimenti la
-# cache già calcolata dal notebook non verrebbe riconosciuta
-SENTIMENT_MODEL_FT_IMPRONTA = str(Path(_FT))
 SENTIMENTI = ["positivo", "neutro", "negativo"]
 
 # Recensioni: piattaforme ammesse (i valori sconosciuti diventano "Altro", con flag)

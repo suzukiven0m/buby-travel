@@ -8,16 +8,21 @@ Cosa cambia rispetto al notebook:
   - la cache è la stessa del notebook (cache_analisi.json, stessa impronta): se copi in
     SENTIMENT_DIR la cache già calcolata dal notebook, quei testi non vengono rianalizzati.
 
-Regole, parole chiave, soglie e modelli sono quelli del notebook: per cambiarli si modifica qui.
+Regole, parole chiave, soglie e modelli sono quelli del notebook (versione in master, dopo PR #7):
+per cambiarli si modifica qui E nel notebook, altrimenti l'impronta della cache diverge e i testi
+vengono rianalizzati (mai risultati vecchi: l'impronta se ne accorge da sola).
 """
+import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
-import torch
-from transformers import pipeline
+import torch  # pyright: ignore[reportMissingImports]  (dipendenza opzionale: tasks.py importa sentiment in try/except)
+from transformers import pipeline  # pyright: ignore[reportMissingImports]
+from transformers.utils import logging as hf_logging  # pyright: ignore[reportMissingImports]
 
-from config import SENTIMENT_DIR, SENTIMENT_MODEL_FT, SENTIMENT_MODEL_FT_IMPRONTA
+from config import SENTIMENT_DIR, SENTIMENT_MODEL_FT
 
 # Categorie: nome breve (finisce nei risultati) -> descrizione data al modello zero-shot.
 # Le descrizioni sono in inglese: il modello zero-shot le capisce meglio anche su recensioni
@@ -85,8 +90,6 @@ DEVICE = 0 if torch.cuda.is_available() else -1
 # Risultato per ogni testo:
 #   {"sentiment", "score", "metodo", "sentiment_frasi", "sentiment_testo",
 #    "motivi": [{"categoria", "sentiment", "score_categoria", "citazione"}]}
-from transformers.utils import logging as hf_logging
-
 hf_logging.set_verbosity_error()  # niente avvisi a schermo
 
 BATCH = 64 if torch.cuda.is_available() else 16  # frasi per blocco
@@ -96,6 +99,10 @@ BLOCCO_STAMPA = 2000  # ogni quante frasi stampare l'avanzamento
 CONNETTIVI = r"\b(?:però|tuttavia|purtroppo|anche se|ma|but|however|although)\b"
 # voto: 7/10, 7 su 10, 7 out of 10, 4 stelle, 1 stella, 2 stars, 10 e lode
 VOTO = re.compile(r"\b(\d{1,2})\s*(?:/|su|out of)\s*10\b|\b([1-5])\s*(?:stars?|stell[ae])\b|\b10 e lode\b", re.I)
+# "Hotel 4 stelle", "un albergo a 3 stelle", "4 stelle superior": sono la categoria dell'hotel, non un voto
+STELLE_PRIMA = re.compile(r"(?:\bhotel|\balbergo|\bstruttura|\bresort|\bcategoria|\bcategory|\bun|\buna)"
+                          r"(?:\s+(?:a|di|da))?\s*$", re.I)
+STELLE_DOPO = re.compile(r"^\s*(?:hotel|albergo|resort|struttura|superior|lusso|luxury)\b", re.I)
 GIUDIZI = {  # frasi di giudizio generale: decidono il sentiment se aprono la recensione
     "positivo": r"soggiorno fantastico|fantastic stay|che bella scoperta|what a find|esperienza davvero positiva"
                 r"|really enjoyed it|torneremo sicuramente|will definitely come back",
@@ -200,7 +207,7 @@ def categorie_pezzo(pezzo: str, info: dict, soglia: float, delta: float) -> list
 
 def sentiment_pezzo(pezzo: str, tre: dict) -> str:
     """Sentiment di un pezzo dai tre punteggi di cardiffnlp {positivo, neutro, negativo}, con le correzioni."""
-    s = max(tre, key=tre.get)
+    s = max(tre, key=tre.get)  # pyright: ignore[reportCallIssue, reportArgumentType]  (identico al notebook)
     if s == "neutro":
         polo = "positivo" if tre["positivo"] >= tre["negativo"] else "negativo"
         if tre[polo] >= SOGLIA_POLARE:
@@ -220,11 +227,26 @@ def pulisci(testo: str) -> str:
     return re.sub(r"\s+", " ", testo).strip()
 
 
+# voti_espliciti/togli_voti: identiche al notebook (cella Modelli), modificarle qui E lì.
+def voti_espliciti(testo: str) -> list:
+    """I voti dell'ospite nel testo (match di VOTO), senza le stelle che indicano la categoria dell'hotel."""
+    return [m for m in VOTO.finditer(testo)
+            if not (m.group(2) and (STELLE_PRIMA.search(testo[:m.start()]) or STELLE_DOPO.match(testo[m.end():])))]
+
+
+def togli_voti(testo: str) -> str:
+    """Toglie dal testo i voti espliciti (si usano a parte); "hotel 4 stelle" resta."""
+    for m in reversed(voti_espliciti(testo)):
+        testo = testo[:m.start()] + " " + testo[m.end():]
+    return testo
+
+
 def voto(testo: str) -> str | None:
-    """Sentiment dato da un voto esplicito: x/10, x stelle, 10 e lode."""
-    m = VOTO.search(testo)
-    if not m:
+    """Sentiment dato da un voto esplicito: x/10, x stelle (non "hotel 4 stelle"), 10 e lode."""
+    voti = voti_espliciti(testo)
+    if not voti:
         return None
+    m = voti[0]
     if m.group(1):
         v = int(m.group(1))
         return "negativo" if v <= 4 else "neutro" if v <= 6 else "positivo"
@@ -260,7 +282,7 @@ def spezza(testo: str) -> list[str]:
     """Divide su . ; ! ? , e sui connettivi avversativi, senza perdere nessun pezzo.
     Restano attaccati al pezzo precedente: una sola parola dopo un connettivo
     ("polite but distant") e le code che lo completano ("Staff corretto, niente di più")."""
-    testo = VOTO.sub(" ", pulisci(testo))  # il voto si usa a parte
+    testo = togli_voti(pulisci(testo))  # il voto si usa a parte
     pezzi = []
     for frase in re.split(r"[.;!?\n]+", testo):
         # segmenti con il separatore che li precede ("," o un connettivo)
@@ -306,7 +328,7 @@ def carica_modelli():
 
     USA_FT = MODELLO_FT.exists()
     if USA_FT:
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer  # pyright: ignore[reportMissingImports]
         print("Modello addestrato per il sentiment complessivo:", MODELLO_FT)
         tok_ft = AutoTokenizer.from_pretrained(MODELLO_FT)
         mod_ft = AutoModelForSequenceClassification.from_pretrained(MODELLO_FT).to("cuda" if DEVICE == 0 else "cpu").eval()
@@ -488,6 +510,16 @@ def analizza(testo: str) -> dict:
 # ---------------------------------------------------------------------------
 # Punto di ingresso per la pipeline
 # ---------------------------------------------------------------------------
+def salva_sicuro(percorso: Path, contenuto: str) -> None:
+    """Scrive su un file temporaneo e poi lo sostituisce al file vero (os.replace è atomico):
+    se l'esecuzione si interrompe a metà, il file di prima resta intatto."""
+    tmp = percorso.with_name(percorso.name + ".tmp")
+    # pi-lens-ignore: unchecked-throwing-call-python
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        f.write(contenuto)
+    os.replace(tmp, percorso)
+
+
 def analizza_recensioni(testi: list, log=print) -> dict:
     """{testo: risultato} per i testi dati, usando la cache del notebook (OUT_DIR/cache_analisi.json).
     I modelli vengono caricati solo se qualche testo non è in cache."""
@@ -495,16 +527,31 @@ def analizza_recensioni(testi: list, log=print) -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     testi_unici = [t for t in dict.fromkeys(testi) if t and t.strip()]
     USA_FT_PREVISTO = MODELLO_FT.exists()   # nel notebook: USA_FT, noto dopo il caricamento
-    # Cache: i testi già analizzati con gli stessi modelli, categorie e soglie
-    # non vengono rifatti quando rilanci la cella (o cambi solo il CSV).
+    # Cache: i testi già analizzati con gli stessi modelli, categorie, soglie e regole
+    # non vengono rifatti quando rilanci la pipeline (o cambi solo i dati).
+    # L'impronta registra da sola modelli, soglie, regole (espressioni regolari) e i file del modello
+    # addestrato (nome, dimensione, data di modifica): deve restare IDENTICA a quella del notebook
+    # (cella 3.2, formato 9) perché le due cache si possano scambiare.
     FILE_CACHE = OUT_DIR / "cache_analisi.json"
+    regole = [CONNETTIVI, VOTO.pattern, STELLE_PRIMA.pattern, STELLE_DOPO.pattern, GIUDIZI,
+              CANCELLAZIONE_NEUTRA.pattern, TIEPIDI.pattern, SARCASMO.pattern, AVVERSATIVO.pattern,
+              [(p.pattern, c) for p, c in CATEGORIE_MANO], PAROLE_CATEGORIE, PAROLE_CAMERA, PAROLE_GIUDIZIO,
+              sorted(SOLO_CON_PAROLE), CODE.pattern]
+    file_ft = sorted((str(f.relative_to(MODELLO_FT)), f.stat().st_size, int(f.stat().st_mtime))
+                     for f in MODELLO_FT.rglob("*") if f.is_file()) if USA_FT_PREVISTO else None
     impronta = {"modelli": [MODELLO_SENTIMENT, MODELLO_ZERO_SHOT, MODELLO_LUNGHI], "categorie": CATEGORIE,
                 "soglia": SOGLIA_CATEGORIA, "delta": DELTA_SECONDA, "ipotesi": IPOTESI,
-                "polare": SOGLIA_POLARE, "lungo": SOGLIA_LUNGO,
-                "addestrato": SENTIMENT_MODEL_FT_IMPRONTA if USA_FT_PREVISTO else None, "formato": 8}
+                "polare": SOGLIA_POLARE, "lungo": SOGLIA_LUNGO, "riserva": SOGLIA_RISERVA,
+                "ft_lunghezze": [FT_MAXLEN, FT_TESTA],
+                "regole": hashlib.sha256(json.dumps(regole, ensure_ascii=False).encode("utf-8")).hexdigest(),
+                "addestrato": file_ft, "formato": 9}
     cache = {}
     if FILE_CACHE.exists():
-        salvata = json.loads(FILE_CACHE.read_text(encoding="utf-8"))
+        try:
+            salvata = json.loads(FILE_CACHE.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            log(f"Sentiment: {FILE_CACHE} è illeggibile: la ricreo")
+            salvata = {}
         if salvata.get("impronta") == impronta:
             cache = salvata["risultati"]
     mancanti = [t for t in testi_unici if t not in cache]
@@ -514,6 +561,5 @@ def analizza_recensioni(testi: list, log=print) -> dict:
         log(f"Sentiment: carico i modelli e analizzo {len(mancanti)} testi (sulla CPU può richiedere molto tempo)")
         carica_modelli()
         cache.update(analizza_tutti(mancanti))  # tutte le frasi insieme, a blocchi
-        FILE_CACHE.write_text(json.dumps({"impronta": impronta, "risultati": cache},
-                                         ensure_ascii=False), encoding="utf-8")
+        salva_sicuro(FILE_CACHE, json.dumps({"impronta": impronta, "risultati": cache}, ensure_ascii=False))
     return {t: cache[t] for t in testi_unici}
