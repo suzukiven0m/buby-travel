@@ -1,6 +1,10 @@
 import os
+from pathlib import Path
 
 import psycopg2
+
+# Cartella della pipeline: i percorsi relativi (cache e modelli del sentiment) partono da qui
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------------------
 # DESTINAZIONE: il database PostgreSQL unico in cui confluiscono i dati puliti
@@ -100,6 +104,8 @@ ORIGIN_ID_COLUMNS = {"prenotazioni": {"id_prenotazione": "id_prenotazione_origin
 
 # Tabelle facoltative: se una fonte non le ha, per quella fonte restano vuote
 OPTIONAL_SOURCES = ["recensioni"]
+# Tabelle che possono restare vuote senza errori (recensioni_motivi nasce dalla sentiment analysis)
+OPTIONAL_TABLES = OPTIONAL_SOURCES + ["recensioni_motivi"]
 # Colonne indispensabili: se mancano in una fonte, quella fonte viene segnalata con un messaggio chiaro
 REQUIRED_COLUMNS = {"recensioni": ["id_recensione", "id_prenotazione", "data_recensione"]}
 # Colonne attese (quelle assenti non indispensabili vengono create vuote)
@@ -282,6 +288,24 @@ MESI_IT = {m: i for i, m in enumerate(
     ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
      "agosto", "settembre", "ottobre", "novembre", "dicembre"], 1)}
 
+# ---------------------------------------------------------------------------
+# SENTIMENT ANALYSIS delle recensioni (sentiment.py, dal notebook sentiment_colab.ipynb)
+# Viene eseguita dopo la pulizia e PRIMA del salvataggio: i risultati finiscono nelle
+# colonne sentiment_* di "recensioni" e nella tabella "recensioni_motivi".
+# ---------------------------------------------------------------------------
+SENTIMENT_ENABLED = os.getenv("SENTIMENT_ENABLED", "1") not in ("0", "false", "no")
+# Se i modelli non sono installati/scaricabili:
+#   "skip" -> le recensioni si caricano senza sentiment, l'esecuzione risulta PARTIAL
+#   "fail" -> la pipeline si ferma
+SENTIMENT_ERROR_POLICY = os.getenv("SENTIMENT_ERROR_POLICY", "skip")
+# Cartella della cache (cache_analisi.json, stessa del notebook): i testi già analizzati non si rifanno
+SENTIMENT_DIR = os.path.abspath(os.getenv("SENTIMENT_DIR", os.path.join(BASE_DIR, "risultati_sentiment")))
+# Modello addestrato (v3). Percorso relativo = rispetto alla cartella della pipeline; se manca,
+# il sentiment complessivo viene da regole + nlptown (come nel notebook)
+_FT = os.getenv("SENTIMENT_MODEL_FT", os.path.join("modelli", "sentiment_ft_v3"))
+SENTIMENT_MODEL_FT = Path(_FT) if os.path.isabs(_FT) else Path(BASE_DIR) / _FT
+SENTIMENTI = ["positivo", "neutro", "negativo"]
+
 # Recensioni: piattaforme ammesse (i valori sconosciuti diventano "Altro", con flag)
 PIATTAFORME = ["Sito ufficiale", "StayHub", "TravelNest", "Google", "Tripadvisor",
                "Questionario post-soggiorno", "Altro", "Non indicata"]
@@ -338,7 +362,7 @@ PROMO_RULES = {
 # ---------------------------------------------------------------------------
 LOAD_ORDER = ["aree", "paesi", "trattamenti", "canali", "strutture", "periodi_apertura", "camere",
               "stagionalita", "eventi", "promozioni", "promozioni_canali", "listino",
-              "prenotazioni", "occupazione", "recensioni"]
+              "prenotazioni", "occupazione", "recensioni", "recensioni_motivi"]
 FOREIGN_KEYS = [
     ("strutture", ["area"], "aree", ["area"]),
     ("camere", ["id_struttura"], "strutture", ["id_struttura"]),
@@ -352,6 +376,7 @@ FOREIGN_KEYS = [
     ("prenotazioni", ["codice_paese"], "paesi", ["codice_paese"]),
     ("occupazione", ["id_struttura"], "strutture", ["id_struttura"]),
     ("recensioni", ["id_prenotazione"], "prenotazioni", ["id_prenotazione"]),
+    ("recensioni_motivi", ["id_recensione"], "recensioni", ["id_recensione"]),
 ]
 
 # ---------------------------------------------------------------------------
@@ -391,8 +416,15 @@ TABLES = {
     "recensioni": ("recensioni", [
         "id_recensione", "id_recensione_origine", "fonte", "id_prenotazione", "data_recensione",
         "giorni_dopo_check_out", "voto_10",
-        "voto_originale", "piattaforma", "titolo", "testo", "dq_flags",
+        "voto_originale", "piattaforma", "titolo", "testo",
+        "sentiment", "sentiment_confidenza", "sentiment_metodo", "sentiment_frasi",
+        "sentiment_testo_intero", "sentiment_concordano", "dq_flags",
     ], ["id_recensione"]),
+    # una riga per ogni pezzo di recensione e categoria (era risultati_motivi.json nel notebook)
+    "recensioni_motivi": ("recensioni_motivi", [
+        "id_recensione", "n_motivo", "categoria", "sentiment", "score_categoria", "score_sentiment",
+        "citazione", "da_regola",
+    ], ["id_recensione", "n_motivo"]),
 }
 # Colonne che possono restare NULL (tutte le altre sono obbligatorie)
 NULLABLE = {
@@ -403,7 +435,10 @@ NULLABLE = {
     "listino": ["periodo", "id_stagionalita", "suppl_mezza_pensione_eur", "suppl_pensione_completa_eur", "dq_flags"],
     "prenotazioni": ["eta_bambini", "codice_promo", "data_cancellazione", "note", "dq_flags"],
     "occupazione": ["tasso_occupazione_pct", "adr_eur", "dq_flags"],
-    "recensioni": ["voto_10", "voto_originale", "titolo", "testo", "dq_flags"],
+    "recensioni": ["voto_10", "voto_originale", "titolo", "testo", "dq_flags",
+                   # NULL = recensione senza testo, o sentiment analysis saltata
+                   "sentiment", "sentiment_confidenza", "sentiment_metodo", "sentiment_frasi",
+                   "sentiment_testo_intero", "sentiment_concordano"],
 }
 
 TABLE_REJECTED = "scarti"
@@ -596,12 +631,48 @@ CREATE TABLE IF NOT EXISTS {_S}.recensioni (
 );
 CREATE INDEX IF NOT EXISTS idx_recensioni_prenotazione ON {_S}.recensioni (id_prenotazione);
 
+-- sentiment analysis (aggiunte con ALTER: funzionano anche su un database già creato)
+ALTER TABLE {_S}.recensioni ADD COLUMN IF NOT EXISTS sentiment              VARCHAR(10);   -- positivo/neutro/negativo
+ALTER TABLE {_S}.recensioni ADD COLUMN IF NOT EXISTS sentiment_confidenza   NUMERIC(4,3);
+ALTER TABLE {_S}.recensioni ADD COLUMN IF NOT EXISTS sentiment_metodo       VARCHAR(30);   -- chi ha deciso
+ALTER TABLE {_S}.recensioni ADD COLUMN IF NOT EXISTS sentiment_frasi        VARCHAR(10);   -- dai pezzi (anche misto)
+ALTER TABLE {_S}.recensioni ADD COLUMN IF NOT EXISTS sentiment_testo_intero VARCHAR(10);
+ALTER TABLE {_S}.recensioni ADD COLUMN IF NOT EXISTS sentiment_concordano   BOOLEAN;       -- FALSE = da ricontrollare
+
+CREATE TABLE IF NOT EXISTS {_S}.recensioni_motivi (
+    id_recensione     VARCHAR(40)   NOT NULL REFERENCES {_S}.recensioni (id_recensione),
+    n_motivo          SMALLINT      NOT NULL,              -- ordine del pezzo nella recensione
+    categoria         VARCHAR(40)   NOT NULL,              -- camera, pulizia, posizione, ... altro
+    sentiment         VARCHAR(10)   NOT NULL CHECK (sentiment IN ('positivo','neutro','negativo')),
+    score_categoria   NUMERIC(4,3),
+    score_sentiment   NUMERIC(4,3),
+    citazione         TEXT          NOT NULL,              -- il pezzo di testo
+    da_regola         BOOLEAN       NOT NULL,              -- deciso da una regola, non dal modello
+    PRIMARY KEY (id_recensione, n_motivo)
+);
+CREATE INDEX IF NOT EXISTS idx_recensioni_motivi_categoria ON {_S}.recensioni_motivi (categoria);
+
+-- le viste si ricreano: le colonne di recensioni possono essere cambiate
+DROP VIEW IF EXISTS {_S}.v_sentiment_categorie;
+DROP VIEW IF EXISTS {_S}.v_recensioni;
+
 -- vista comoda: recensioni con struttura e camera
-CREATE OR REPLACE VIEW {_S}.v_recensioni AS
+CREATE VIEW {_S}.v_recensioni AS
 SELECT r.*, p.id_struttura, s.nome AS struttura, p.tipologia, p.check_in, p.check_out, p.canale
 FROM {_S}.recensioni r
 JOIN {_S}.prenotazioni p USING (id_prenotazione)
 JOIN {_S}.strutture s USING (id_struttura);
+
+-- vista: sentiment per struttura e categoria (cosa piace e cosa no, hotel per hotel)
+CREATE VIEW {_S}.v_sentiment_categorie AS
+SELECT v.id_struttura, v.struttura, m.categoria, count(*) AS citazioni,
+       count(*) FILTER (WHERE m.sentiment = 'positivo') AS positive,
+       count(*) FILTER (WHERE m.sentiment = 'neutro')   AS neutre,
+       count(*) FILTER (WHERE m.sentiment = 'negativo') AS negative,
+       round(100.0 * count(*) FILTER (WHERE m.sentiment = 'positivo') / count(*), 1) AS pct_positive
+FROM {_S}.recensioni_motivi m
+JOIN {_S}.v_recensioni v USING (id_recensione)
+GROUP BY v.id_struttura, v.struttura, m.categoria;
 
 -- vista: riepilogo per fonte
 CREATE OR REPLACE VIEW {_S}.v_riepilogo_fonti AS

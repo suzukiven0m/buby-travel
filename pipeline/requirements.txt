@@ -2,5 +2,17 @@ prefect>=3.0
 pandas>=2.0
 numpy
 psycopg2-binary
+
+# sentiment analysis delle recensioni (sentiment.py, dal notebook sentiment_colab.ipynb).
+# Facoltativi: senza questi la pipeline carica le recensioni senza sentiment (policy "skip",
+# esecuzione PARTIAL). Installali per analizzare i testi:
+# torch>=2.2
+# transformers==5.23.0
+# accelerate
+# sentencepiece
+# protobuf
+
 # facoltativo, solo per sorgenti non PostgreSQL (MySQL, SQL Server...):
 # sqlalchemy
+# facoltativo, solo per il fine-tuning nel notebook (non serve alla pipeline):
+# scikit-learn

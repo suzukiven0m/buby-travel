@@ -89,7 +89,8 @@ Al posto del nome di una tabella si può scrivere anche una query `SELECT ...` c
 | 7 | `handle_numeric_outliers` | Limiti rigidi → quarantena; outlier IQR (k=3) → solo flag `is_outlier_*` |
 | 8 | `check_business_rules` | Una sola versione delle tabelle condivise; regole bloccanti e non bloccanti |
 | 9 | `quarantine_rejected` | Scarti in `scarti` con fonte, motivo e record originale; controllo delle FK |
-| 10 | `validate_data` | Chiavi primarie ed esterne, campi obbligatori, domini |
+| 9b | `analyze_sentiment` | Sentiment delle recensioni pulite (vedi sotto), **prima** di validazione e salvataggio |
+| 10 | `validate_data` | Chiavi primarie ed esterne, campi obbligatori, domini (anche quelli del sentiment) |
 | 11 | `load_data` | Upsert in un'unica transazione, nell'ordine delle FK |
 | 12 | `log_execution` | Riepilogo in `pipeline_runs` (SUCCESS / PARTIAL / ERROR, con fonti ok/in errore) |
 
@@ -100,7 +101,8 @@ aree ─┬─< strutture ─┬─< periodi_apertura
       │              ├─< camere ─┬─< listino >── stagionalita >── aree
       │              │           └─< prenotazioni >── canali, promozioni, trattamenti, paesi
       │              └─< occupazione_giornaliera
-      │   prenotazioni ─< recensioni   (viste: v_recensioni, v_riepilogo_fonti)
+      │   prenotazioni ─< recensioni ─< recensioni_motivi
+      │   (viste: v_recensioni, v_sentiment_categorie, v_riepilogo_fonti)
       ├─< stagionalita
       └─< eventi
 promozioni ─< promozioni_canali >─ canali
@@ -160,6 +162,47 @@ Colonne: `id_recensione, id_prenotazione, data_recensione, voto, piattaforma, ti
 - **Flag**: scritta durante il soggiorno; oltre 365 giorni dal check-out; più recensioni per la
   stessa prenotazione e piattaforma; testo sotto le 3 parole; piattaforma sconosciuta (→ `Altro`).
 
+## Sentiment analysis delle recensioni (`sentiment.py`)
+
+La logica è quella del notebook `sentiment_colab.ipynb` **in master (dopo PR #7)**, allineata: regole,
+parole chiave, categorie, soglie, i tre modelli Hugging Face (cardiffnlp, mDeBERTa zero-shot, nlptown) e il
+modello addestrato v3, se presente. Include la correzione dei voti espliciti ("hotel 4 stelle" è la
+categoria dell'hotel, non un voto). Cambia solo dove vanno i risultati: non più CSV o JSON, ma il database.
+Per cambiare regole o soglie bisogna modificarle **sia qui sia nel notebook**, altrimenti l'impronta della
+cache diverge e i testi vengono rianalizzati.
+
+| Nel notebook | Nella pipeline |
+|---|---|
+| `recensioni_sentiment.csv` | colonne di `recensioni`: `sentiment`, `sentiment_confidenza`, `sentiment_metodo`, `sentiment_frasi`, `sentiment_testo_intero`, `sentiment_concordano` |
+| `risultati_motivi.json` | tabella `recensioni_motivi`: una riga per pezzo e categoria (`categoria`, `sentiment`, `score_categoria`, `citazione`, …) |
+| — | vista `v_sentiment_categorie`: per ogni struttura e categoria, citazioni positive, neutre e negative |
+
+- **Quando gira**: dopo la pulizia e la quarantena, prima di validazione e salvataggio. Analizza il
+  testo già pulito, con email e telefoni oscurati.
+- **Cache**: `risultati_sentiment/cache_analisi.json`, **stessa impronta del notebook (formato 9)**:
+  modelli, categorie, soglie, regole (hash delle espressioni regolari) e file del modello addestrato
+  (nome, dimensione, data di modifica). I testi già analizzati non si rifanno e i modelli si caricano
+  solo se ci sono testi nuovi. Se copi in `risultati_sentiment/` la cache già calcolata dal notebook,
+  quei testi non vengono rianalizzati. Cambiando modelli, soglie o regole l'impronta cambia da sola e la
+  cache si ricalcola (mai risultati vecchi); una cache illeggibile viene ricreata. Per scambiare la cache
+  con il modello addestrato presente, copia la cartella `modelli/` preservando le date dei file
+  (`cp -p` / `rsync -t`): l'impronta usa nome, dimensione e data di modifica.
+- **Modello addestrato**: copia la cartella `modelli/sentiment_ft_v3` nella cartella della pipeline
+  (oppure indica il percorso in `SENTIMENT_MODEL_FT`). Se manca, il sentiment complessivo viene da
+  regole e nlptown, come nel notebook.
+- **Se i modelli non sono disponibili** (librerie non installate, niente internet al primo
+  download): con `SENTIMENT_ERROR_POLICY=skip` (predefinito) i dati si caricano lo stesso,
+  l'esecuzione risulta `PARTIAL` e il sentiment già salvato **non viene cancellato**. Con `fail` la
+  pipeline si ferma. `SENTIMENT_ENABLED=0` disattiva il passo.
+- **Dipendenze facoltative**: `torch`, `transformers`, `accelerate`, `sentencepiece`, `protobuf` sono
+  commentati in `requirements.txt`. Senza di essi la pipeline carica le recensioni senza sentiment
+  (policy `skip`, esecuzione `PARTIAL`); installali per analizzare i testi.
+- **Tempi**: la prima volta i modelli vengono scaricati (qualche GB in tutto). Sulla CPU, 300 recensioni nuove
+  richiedono circa un'ora; i rilanci successivi usano la cache.
+
+Il notebook resta utile per sperimentare e per il fine-tuning. Per far girare la pipeline non serve
+più `esegui_notebook.py`.
+
 ## Esito sui 6 database demo
 
 Lette 17.794 righe dalle 6 fonti, incluse le 6 copie delle tabelle condivise (le copie identiche
@@ -178,6 +221,11 @@ SELECT * FROM buby_travel_dw.v_riepilogo_fonti;
 -- record caricati ma con anomalie
 SELECT unnest(string_to_array(dq_flags, ';')) AS flag, count(*)
 FROM buby_travel_dw.prenotazioni GROUP BY 1 ORDER BY 2 DESC;
+-- sentiment: cosa piace e cosa no, struttura per struttura
+SELECT * FROM buby_travel_dw.v_sentiment_categorie ORDER BY struttura, citazioni DESC;
+-- recensioni da ricontrollare (sentiment complessivo diverso da quello delle frasi)
+SELECT id_recensione, sentiment, sentiment_frasi, testo
+FROM buby_travel_dw.recensioni WHERE sentiment_concordano = FALSE;
 -- ultime esecuzioni
 SELECT status, sources_ok, sources_failed, errors FROM buby_travel_dw.pipeline_runs ORDER BY ts DESC LIMIT 5;
 ```
