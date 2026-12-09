@@ -37,6 +37,7 @@ import {
   getScopeLabel,
   getStrutturaUnits,
 } from "../data/properties";
+import { erroreIntervallo } from "../lib/intervallo";
 
 const eur = new Intl.NumberFormat("it-IT", {
   style: "currency",
@@ -55,8 +56,11 @@ const pct = (value: number | null | undefined) =>
     ? "—"
     : `${value.toLocaleString("it-IT", { maximumFractionDigits: 2 })}%`;
 
-export const DEFAULT_FROM = "2025-06-01";
-export const DEFAULT_TO = "2025-08-31";
+function coloreRischio(i: number): string {
+  if (i >= 3) return "bg-rose-500";
+  if (i >= 1) return "bg-amber-500";
+  return "bg-teal-500";
+}
 
 const DATE_PRESETS = [
   { label: "Estate '25 (Giu–Ago)", from: "2025-06-01", to: "2025-08-31" },
@@ -131,14 +135,23 @@ export default function Dashboard({
   strutture,
   scope,
   onChangeScope,
+  dal,
+  al,
+  setDal,
+  setAl,
+  granularita,
+  setGranularita,
 }: {
   strutture: Struttura[];
   scope: string;
   onChangeScope: (next: string) => void;
+  dal: string;
+  al: string;
+  setDal: (v: string) => void;
+  setAl: (v: string) => void;
+  granularita: Granularita;
+  setGranularita: (v: Granularita) => void;
 }) {
-  const [dal, setDal] = useState(DEFAULT_FROM);
-  const [al, setAl] = useState(DEFAULT_TO);
-  const [granularita, setGranularita] = useState<Granularita>("mese");
   const [chartMode, setChartMode] = useState<ChartMode>("revenue_occ");
 
   const [occupazione, setOccupazione] = useState<OccupazioneKpi | null>(null);
@@ -163,6 +176,12 @@ export default function Dashboard({
   const list = strutture.length ? strutture : CANONICAL_STRUTTURE;
 
   useEffect(() => {
+    const errIntervallo = erroreIntervallo(dal, al);
+    if (errIntervallo) {
+      setLoading(false);
+      setError(errIntervallo);
+      return;
+    }
     let active = true;
     setLoading(true);
     setError(null);
@@ -194,7 +213,10 @@ export default function Dashboard({
   }, [scope, dal, al, granularita, reload]);
 
   useEffect(() => {
-    if (!showCompare) return;
+    if (!showCompare || erroreIntervallo(dal, al)) {
+      setCompareData(null);
+      return;
+    }
     let active = true;
     Promise.all([
       getOccupazioneScope({ scope: "area:lago", dal, al, granularita }),
@@ -355,12 +377,12 @@ export default function Dashboard({
       <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="block">
+            <div className="block">
               <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Struttura / Area
               </span>
               <ScopeSelect value={scope} onChange={onChangeScope} strutture={list} />
-            </label>
+            </div>
 
             <label className="block">
               <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -483,9 +505,9 @@ export default function Dashboard({
             <KpiCard
               label="ADR"
               value={
-                occupazione.riepilogo.adr_eur !== null
-                  ? eur.format(occupazione.riepilogo.adr_eur)
-                  : "—"
+                occupazione.riepilogo.adr_eur === null
+                  ? "—"
+                  : eur.format(occupazione.riepilogo.adr_eur)
               }
               sub="Σ ricavo / Σ occupate"
               tone="slate"
@@ -493,9 +515,9 @@ export default function Dashboard({
             <KpiCard
               label="RevPAR"
               value={
-                occupazione.riepilogo.revpar_eur !== null
-                  ? eur.format(occupazione.riepilogo.revpar_eur)
-                  : "—"
+                occupazione.riepilogo.revpar_eur === null
+                  ? "—"
+                  : eur.format(occupazione.riepilogo.revpar_eur)
               }
               sub="Σ ricavo / Σ disponibili"
               tone="slate"
@@ -541,15 +563,11 @@ export default function Dashboard({
                   pill: "bg-amber-100 text-amber-800",
                 },
               ].map((card) => (
-                <div
+                <button
+                  type="button"
                   key={card.id}
                   onClick={() => onChangeScope(card.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") onChangeScope(card.id);
-                  }}
-                  className={`cursor-pointer rounded-2xl border p-4 shadow-xs transition hover:shadow-md ${card.accent}`}
+                  className={`cursor-pointer rounded-2xl border p-4 text-left shadow-xs transition hover:shadow-md ${card.accent}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -573,13 +591,13 @@ export default function Dashboard({
                     <div>
                       <span className="text-[10px] uppercase text-slate-400">ADR</span>
                       <p className="font-mono font-semibold text-slate-800">
-                        {card.occ.adr_eur !== null ? eur.format(card.occ.adr_eur) : "—"}
+                        {card.occ.adr_eur === null ? "—" : eur.format(card.occ.adr_eur)}
                       </p>
                     </div>
                     <div>
                       <span className="text-[10px] uppercase text-slate-400">RevPAR</span>
                       <p className="font-mono font-semibold text-slate-800">
-                        {card.occ.revpar_eur !== null ? eur.format(card.occ.revpar_eur) : "—"}
+                        {card.occ.revpar_eur === null ? "—" : eur.format(card.occ.revpar_eur)}
                       </p>
                     </div>
                     <div>
@@ -589,7 +607,7 @@ export default function Dashboard({
                       </p>
                     </div>
                   </div>
-                </div>
+                </button>
               ))}
             </section>
           )}
@@ -993,9 +1011,7 @@ export default function Dashboard({
                   >
                     <div className="flex items-center gap-2.5">
                       <span
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          i >= 3 ? "bg-rose-500" : i >= 1 ? "bg-amber-500" : "bg-teal-500"
-                        }`}
+                        className={`h-2.5 w-2.5 rounded-full ${coloreRischio(i)}`}
                       />
                       <span className="font-mono font-bold text-slate-800">{b.bucket}</span>
                       <span className="text-slate-600">{b.label}</span>

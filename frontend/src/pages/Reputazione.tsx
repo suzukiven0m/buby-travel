@@ -12,24 +12,30 @@ import {
   YAxis,
 } from "recharts";
 import { ApiError, getReputazioneScope, listRecensioni } from "../api/client";
+import { erroreIntervallo } from "../lib/intervallo";
 import type { Recensione, ReputazioneKpi, Struttura } from "../api/types";
 import { IconAlert, IconLake, IconMountain, IconSearch, IconSparkles } from "../components/Icons";
 import { ScopeSelect } from "../components/ScopeSelect";
 import { AI_TRIAGE_REFERENCE } from "../data/corpusInsights";
 import { CANONICAL_STRUTTURE, getAreaByStrutturaId, getScopeLabel } from "../data/properties";
-import { DEFAULT_FROM, DEFAULT_TO } from "./Dashboard";
 
 export default function Reputazione({
   strutture,
   scope,
   onChangeScope,
+  dal,
+  al,
+  setDal,
+  setAl,
 }: {
   strutture: Struttura[];
   scope: string;
   onChangeScope: (next: string) => void;
+  dal: string;
+  al: string;
+  setDal: (v: string) => void;
+  setAl: (v: string) => void;
 }) {
-  const [dal, setDal] = useState(DEFAULT_FROM);
-  const [al, setAl] = useState(DEFAULT_TO);
   const [kpi, setKpi] = useState<ReputazioneKpi | null>(null);
   const [lagoKpi, setLagoKpi] = useState<ReputazioneKpi | null>(null);
   const [montagnaKpi, setMontagnaKpi] = useState<ReputazioneKpi | null>(null);
@@ -45,6 +51,16 @@ export default function Reputazione({
   const list = strutture.length ? strutture : CANONICAL_STRUTTURE;
 
   useEffect(() => {
+    const errIntervallo = erroreIntervallo(dal, al);
+    if (errIntervallo) {
+      setLoading(false);
+      setError(errIntervallo);
+      setKpi(null);
+      setLagoKpi(null);
+      setMontagnaKpi(null);
+      setRecensioni([]);
+      return;
+    }
     let active = true;
     setLoading(true);
     setError(null);

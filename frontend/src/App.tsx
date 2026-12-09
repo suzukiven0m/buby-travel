@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { getStrutture } from "./api/client";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { getStrutture, type Granularita } from "./api/client";
 import type { Struttura } from "./api/types";
 import { CommandPalette } from "./components/CommandPalette";
 import type { AppTab } from "./components/CommandPalette";
@@ -14,12 +14,15 @@ import {
   IconSparkles,
 } from "./components/Icons";
 import { CANONICAL_STRUTTURE } from "./data/properties";
-import Dashboard from "./pages/Dashboard";
-import Inbox from "./pages/Inbox";
-import Reputazione from "./pages/Reputazione";
-import Ricerca from "./pages/Ricerca";
+import { DEFAULT_FROM, DEFAULT_TO } from "./lib/intervallo";
 import { ROLE_LABELS } from "./session";
 import type { Session } from "./session";
+
+// Code-splitting (fix #3): ogni sezione è un chunk caricato on-demand.
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Inbox = lazy(() => import("./pages/Inbox"));
+const Reputazione = lazy(() => import("./pages/Reputazione"));
+const Ricerca = lazy(() => import("./pages/Ricerca"));
 
 const TABS: Array<{ id: AppTab; label: string; subtitle: string }> = [
   { id: "dashboard", label: "Command Center", subtitle: "KPI 6 strutture, aree & simulatore" },
@@ -28,11 +31,44 @@ const TABS: Array<{ id: AppTab; label: string; subtitle: string }> = [
   { id: "inbox", label: "Smart Inbox HITL", subtitle: "Triage richieste & bozze con approvazione" },
 ];
 
+// Routing URL (fix #1): ogni sezione ha un percorso condivisibile e navigabile col browser.
+const TAB_PATHS: Record<AppTab, string> = {
+  dashboard: "/",
+  reputazione: "/reputazione",
+  ricerca: "/ricerca",
+  inbox: "/inbox",
+};
+
+function tabDaPercorso(path: string): AppTab {
+  const p = path.replace(/\/+$/, "") || "/";
+  return (Object.keys(TAB_PATHS) as AppTab[]).find((t) => TAB_PATHS[t] === p) ?? "dashboard";
+}
+
+function useTabRoute(): [AppTab, (t: AppTab) => void] {
+  const [tab, setTabState] = useState<AppTab>(() => tabDaPercorso(window.location.pathname));
+  useEffect(() => {
+    const onPop = () => setTabState(tabDaPercorso(window.location.pathname));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const setTab = useCallback((t: AppTab) => {
+    if (t !== tabDaPercorso(window.location.pathname)) {
+      window.history.pushState({}, "", TAB_PATHS[t]);
+    }
+    setTabState(t);
+  }, []);
+  return [tab, setTab];
+}
+
 export default function App({ session, onLogout }: { session: Session; onLogout: () => void }) {
-  const [tab, setTab] = useState<AppTab>("dashboard");
+  const [tab, setTab] = useTabRoute();
   const [strutture, setStrutture] = useState<Struttura[]>(CANONICAL_STRUTTURE);
   const [struttureLocali, setStruttureLocali] = useState(false);
   const [scope, setScope] = useState("");
+  // Periodo condiviso fra le sezioni: sopravvive al cambio scheda (fix #2).
+  const [dal, setDal] = useState(DEFAULT_FROM);
+  const [al, setAl] = useState(DEFAULT_TO);
+  const [granularita, setGranularita] = useState<Granularita>("mese");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [disclosuresOpen, setDisclosuresOpen] = useState(false);
 
@@ -179,11 +215,24 @@ export default function App({ session, onLogout }: { session: Session; onLogout:
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         <div key={tab} className="animate-enter">
+          <Suspense
+            fallback={
+              <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+                Caricamento sezione…
+              </div>
+            }
+          >
           {tab === "dashboard" && (
             <Dashboard
               strutture={strutture}
               scope={scope}
               onChangeScope={setScope}
+              dal={dal}
+              al={al}
+              setDal={setDal}
+              setAl={setAl}
+              granularita={granularita}
+              setGranularita={setGranularita}
             />
           )}
           {tab === "reputazione" && (
@@ -191,6 +240,10 @@ export default function App({ session, onLogout }: { session: Session; onLogout:
               strutture={strutture}
               scope={scope}
               onChangeScope={setScope}
+              dal={dal}
+              al={al}
+              setDal={setDal}
+              setAl={setAl}
             />
           )}
           {tab === "ricerca" && (
@@ -198,6 +251,10 @@ export default function App({ session, onLogout }: { session: Session; onLogout:
               strutture={strutture}
               scope={scope}
               onChangeScope={setScope}
+              dal={dal}
+              al={al}
+              setDal={setDal}
+              setAl={setAl}
             />
           )}
           {tab === "inbox" && (
@@ -208,6 +265,7 @@ export default function App({ session, onLogout }: { session: Session; onLogout:
               onChangeScope={setScope}
             />
           )}
+          </Suspense>
         </div>
       </main>
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, getCanali, listPrenotazioni } from "../api/client";
+import { erroreIntervallo } from "../lib/intervallo";
 import type { Canale, Pagina, Prenotazione, Struttura } from "../api/types";
 import { IconAlert, IconDownload, IconSearch, IconX } from "../components/Icons";
 import { ScopeSelect } from "../components/ScopeSelect";
@@ -8,7 +9,6 @@ import {
   getAreaByStrutturaId,
   getStrutturaNome,
 } from "../data/properties";
-import { DEFAULT_FROM, DEFAULT_TO } from "./Dashboard";
 
 const eur = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
 const STATI = ["confermata", "cancellata", "no-show"] as const;
@@ -17,13 +17,19 @@ export default function Ricerca({
   strutture,
   scope,
   onChangeScope,
+  dal,
+  al,
+  setDal,
+  setAl,
 }: {
   strutture: Struttura[];
   scope: string;
   onChangeScope: (next: string) => void;
+  dal: string;
+  al: string;
+  setDal: (v: string) => void;
+  setAl: (v: string) => void;
 }) {
-  const [dal, setDal] = useState(DEFAULT_FROM);
-  const [al, setAl] = useState(DEFAULT_TO);
   const [stato, setStato] = useState("");
   const [canale, setCanale] = useState("");
   const [tipologia, setTipologia] = useState("");
@@ -44,6 +50,13 @@ export default function Ricerca({
   }, []);
 
   useEffect(() => {
+    const errIntervallo = erroreIntervallo(dal, al);
+    if (errIntervallo) {
+      setLoading(false);
+      setError(errIntervallo);
+      setResult(null);
+      return;
+    }
     let active = true;
     setLoading(true);
     setError(null);
@@ -175,7 +188,7 @@ export default function Ricerca({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">
               Struttura / Area
             </span>
@@ -187,7 +200,7 @@ export default function Ricerca({
               }}
               strutture={list}
             />
-          </label>
+          </div>
 
           <label className="block">
             <span className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">
@@ -447,14 +460,19 @@ export default function Ricerca({
       {selectedBooking && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-xs"
-          onClick={() => setSelectedBooking(null)}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedBooking(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setSelectedBooking(null);
+          }}
           role="dialog"
           aria-modal="true"
           aria-label={`Dettaglio prenotazione ${selectedBooking.id_prenotazione}`}
+          tabIndex={-1}
         >
           <div
             className="animate-enter flex h-full w-full max-w-md flex-col justify-between bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-5 overflow-y-auto">
               <div className="flex items-start justify-between border-b border-slate-100 pb-4">
