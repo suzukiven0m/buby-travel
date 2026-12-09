@@ -31,8 +31,8 @@ ai/classifica.py  --->  ai/jev_client.py  (MockClassifier OGGI | JevClassifier D
 
 Due punti importanti:
 
-- **Non si tocca `pipeline/` né `backend/`.** Sono zone di altri team o già
-  congelate dal contratto. Il vostro schema AI (`buby_travel_ai`) sta nello
+- **Non si tocca `pipeline/` né `backend/`.** Sono zone di altri team; il
+  contratto si congela il 30 dicembre e ogni modifica va concordata tra team. Il vostro schema AI (`buby_travel_ai`) sta nello
   stesso database ma è separato dal DW (`buby_travel_dw`): la pipeline può
   ricaricare i suoi dati senza cancellare il vostro lavoro (usa solo
   `CREATE SCHEMA IF NOT EXISTS`, nessun DROP).

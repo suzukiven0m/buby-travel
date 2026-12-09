@@ -1,7 +1,8 @@
 # CONTRATTO DATI — Buby Travel
 
 > STATO: **BOZZA** — allineato allo schema reale della pipeline e all'API implementata
-> dal team Web. Da presentare al team Dati e congelare al SAL 1.
+> dal team Web. Da presentare al team Dati; congelamento previsto il **30 dicembre**
+> (termine concesso dal cliente, freeze SAL 1 posticipato).
 > Fonte di verità dello schema: DDL in `pipeline/config.py` (sezione `DDL_DW`).
 
 ## 1. Tabelle (dati strutturati)
@@ -91,4 +92,4 @@ errori: 404 (non trovato), 422 (parametri non validi). Esempi reali in `esempi/`
 - [x] Schema reale documentato (allineato al DDL della pipeline) — **da confermare dal team Dati**
 - [x] Almeno 2–3 file di esempio in `esempi/` (risposte reali del server)
 - [ ] Dizionario dati aggiornato in `docs/` (compito team Dati, sui nomi reali)
-- [ ] Congelamento al SAL 1
+- [ ] Congelamento al 30 dicembre (freeze SAL 1 posticipato dal cliente)
