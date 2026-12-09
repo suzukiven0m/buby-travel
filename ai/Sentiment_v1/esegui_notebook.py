@@ -3,12 +3,13 @@ Esegue sentiment_colab.ipynb fuori da Jupyter/Colab, cella per cella, nello stes
 
 Salta le righe che iniziano con "%" o "!" (es. %pip install: le librerie devono esserci già).
 I risultati finiscono dove li mette il notebook (OUT_DIR, di solito risultati_sentiment/).
-Attenzione: la cella 10 AGGIUNGE le recensioni nuove a recensioni_sentiment.csv e non riscrive quelle già
-salvate; per rifare un'analisi da capo sposta prima i file di OUT_DIR in una sottocartella.
-Sulla CPU, con un modello o una configurazione nuova, 300 recensioni richiedono circa un'ora: lancialo con
-Start-Process (un processo avviato in background dalla shell di Claude muore a fine sessione).
+Attenzione: i risultati si accumulano tra un'esecuzione e l'altra (recensioni nuove aggiunte, quelle con il
+contenuto cambiato sostituite); per rifare un'analisi da capo sposta prima i file di OUT_DIR in una sottocartella.
+Sulla CPU, con un modello o una configurazione nuova, 300 recensioni richiedono circa un'ora: conviene
+lanciarlo in background e salvare l'output in un log, es. su Linux/macOS
+    nohup python esegui_notebook.py > run.log 2>&1 &
 
-Uso (dalla cartella del progetto):
+Uso (dalla cartella del notebook: i percorsi della cella Config sono relativi):
     python esegui_notebook.py                     # tutto il notebook
     python esegui_notebook.py --notebook altro.ipynb
 """
