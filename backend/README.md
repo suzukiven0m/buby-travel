@@ -7,17 +7,25 @@ il DB è di proprietà della pipeline e il backend non migra nulla.
 
 ## Avvio rapido
 
-Prerequisiti: Python 3.12, PostgreSQL con il DW demo già caricato
-(vedi `pipeline/README.md`: `crea_database_demo.py` + `flow.py`).
+Dalla root del repo: `./dev.sh` avvia DB (`docker start buby-postgres`, se non già in ascolto su :5432), backend
+(:8000) e frontend (:5173) insieme; Ctrl-C li ferma tutti. Prerequisiti: venv del
+repo creato e DW demo caricato (vedi sotto).
+
+Avvio manuale del solo backend — prerequisiti (come in `ai/README.md`):
+
+1. Python 3.12 e virtualenv del repo attivo: `source .venv/bin/activate`
+   dalla root del repo (il venv è creato con `uv` e non ha `pip`).
+2. Il container del database acceso: `docker start buby-postgres`.
+3. Il DW demo già caricato (vedi `pipeline/README.md`:
+   `crea_database_demo.py` + `flow.py`).
 
 ```bash
-# dalla root del repo
-uv venv --python 3.12 .venv
-.venv/bin/pip install -r backend/requirements.txt
+# dalla root del repo, con il venv attivo
+uv pip install -r backend/requirements.txt
 
 cd backend
 cp .env.example .env        # poi adatta DATABASE_URL al tuo Postgres
-../.venv/bin/uvicorn app.main:app --reload
+uvicorn app.main:app --reload
 ```
 
 - API: <http://localhost:8000/api/health>
@@ -37,8 +45,9 @@ Le connessioni sono in pool, in sola lettura (`default_transaction_read_only=on`
 ## Test
 
 ```bash
-.venv/bin/pip install -r backend/requirements-dev.txt
-cd backend && ../.venv/bin/python -m pytest tests/
+# dalla root del repo, con il venv attivo
+uv pip install -r backend/requirements-dev.txt
+cd backend && python -m pytest tests/
 ```
 
 I test girano contro il DW demo: forma delle risposte, filtri, paginazione,
