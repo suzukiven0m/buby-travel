@@ -66,5 +66,3 @@ Dopo quella data, chi vuole cambiare qualcosa deve acordarsi con l'altro team.
 2. Prevedere la domanda e aiutare le decisioni sui prezzi.
 3. Dare alla direzione una dashboard (occupazione + reputazione) e un assistente
    che aiuta a rispondere alle richieste degli ospiti.
-
-Dettagli completi: `PROJECT_OBJECTIVES.md` e il PDF della commessa.
