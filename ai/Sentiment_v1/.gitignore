@@ -1,0 +1,17 @@
+# dati delle prenotazioni (contengono guest_email): non vanno su git
+Campioni/*
+!Campioni/.gitkeep
+*.csv
+
+# modelli addestrati (circa 1 GB): si tengono su Drive
+modelli/*
+!modelli/.gitkeep
+
+# risultati generati
+risultati_sentiment/
+*.zip
+*.log
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
