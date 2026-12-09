@@ -14,7 +14,6 @@ Uso (dalla cartella del notebook: i percorsi della cella Config sono relativi):
     python esegui_notebook.py --notebook altro.ipynb
 """
 import argparse
-import io
 import json
 import sys
 import time
@@ -42,6 +41,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if isinstance(sys.stdout, io.TextIOWrapper):  # non tutti gli stream sostituiti ce l'hanno
-        sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
     main()
