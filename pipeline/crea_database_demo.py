@@ -21,7 +21,8 @@ import sys
 import psycopg2
 from psycopg2.extras import execute_values
 
-from config import DATABASE_URL, SOURCE_DATABASES, SOURCE_TABLES, STRUTTURE_ALIASES, check_url, same_server_url
+from config import (DATABASE_URL, RENAME, SOURCE_DATABASES, SOURCE_TABLES, STRUTTURE_ALIASES, check_url,
+                    same_server_url)
 
 # Connessione di amministrazione: di default lo stesso server di DATABASE_URL, database "postgres"
 ADMIN_URL = os.getenv("ADMIN_URL") or same_server_url("postgres")
@@ -34,14 +35,15 @@ FILES = {  # tabella logica -> file CSV
     "occupazione": "occupazione_giornaliera.csv",
 }
 SHARED = ["canali", "stagionalita", "eventi", "promozioni"]
+REVIEWS_FILE = "recensioni.csv"   # facoltativo: se c'è, ogni recensione va nel database della sua struttura
 
 
 def key(v):
     return re.sub(r"[\s_\-./&]+", "", str(v)).lower()
 
 
-def read_csv(name):
-    with open(os.path.join(CSV_DIR, FILES[name]), encoding="utf-8", newline="") as f:
+def read_csv(name, filename=None):
+    with open(os.path.join(CSV_DIR, filename or FILES[name]), encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))
     return rows[0], rows[1:]
 
@@ -70,6 +72,32 @@ def main():
         return names[m[0]] if m else None
 
     check_url(ADMIN_URL, "DATABASE_URL")
+    # recensioni (facoltative): struttura ricavata dalla prenotazione a cui si riferiscono
+    reviews = None
+    if os.path.isfile(os.path.join(CSV_DIR, REVIEWS_FILE)):
+        rh, rrows = read_csv("recensioni", REVIEWS_FILE)
+        norm = [c.strip().lower().replace(" ", "_") for c in rh]
+        alias = {k: v for k, v in RENAME.get("recensioni", {}).items()}
+        col = next((i for i, c in enumerate(norm) if c == "id_prenotazione" or alias.get(c) == "id_prenotazione"), None)
+        if col is None:
+            raise SystemExit(f"{REVIEWS_FILE}: non trovo la colonna con l'id della prenotazione. Colonne: {rh}. "
+                             f"Aggiungi il suo nome in RENAME['recensioni'] in config.py.")
+        ph, prows = data["prenotazioni"]
+        i_id, i_st = ph.index("id_prenotazione"), ph.index("struttura")
+        booking_sid = {r[i_id].strip().upper(): sid_of(r[i_st]) for r in prows}
+        reviews = {"header": rh, "by_sid": {}}
+        orfane = 0
+        for r in rrows:
+            sid = booking_sid.get(r[col].strip().upper()) if col < len(r) else None
+            if sid:
+                reviews["by_sid"].setdefault(sid, []).append(r)
+            else:
+                orfane += 1
+        print(f"{REVIEWS_FILE}: {len(rrows)} recensioni, {len(rrows) - orfane} assegnate a una struttura"
+              + (f", {orfane} con prenotazione inesistente (non caricate)" if orfane else "") + ".")
+    else:
+        print(f"{REVIEWS_FILE} non presente in '{CSV_DIR}': i database demo non avranno recensioni.")
+
     admin = psycopg2.connect(ADMIN_URL)
     admin.autocommit = True
     # crea anche il database di destinazione, se non esiste ancora
@@ -103,6 +131,16 @@ def main():
                 if sel:
                     execute_values(cur, f"INSERT INTO {src['schema']}.{table} VALUES %s",
                                    [[v if v != "" else None for v in r] for r in sel], page_size=2000)
+                print(f"{dbname}.{table}: {len(sel)} righe")
+            if reviews is not None:
+                table = SOURCE_TABLES["recensioni"]
+                header, sel = reviews["header"], reviews["by_sid"].get(sid, [])
+                cols = ", ".join(f'"{c.strip()}" TEXT' for c in header)
+                cur.execute(f"CREATE TABLE {src['schema']}.{table} ({cols})")
+                if sel:
+                    execute_values(cur, f"INSERT INTO {src['schema']}.{table} VALUES %s",
+                                   [[v if v != "" else None for v in (r + [""] * len(header))[:len(header)]]
+                                    for r in sel], page_size=2000)
                 print(f"{dbname}.{table}: {len(sel)} righe")
         conn.close()
     admin.close()

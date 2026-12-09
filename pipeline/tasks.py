@@ -15,7 +15,8 @@ from psycopg2.extras import Json, execute_values
 from config import (
     AMOUNT_COLUMNS, AREE, CANALI_ALIASES, CRITICAL_COLUMNS, DATE_COLUMNS, DATE_FORMATS, DB_SCHEMA, DDL,
     ETA_NEONATO, EXPECTED_COLUMNS, REQUIRED_COLUMNS, FOREIGN_KEYS, GIORNI_MAX_RECENSIONE, FUZZY_CUTOFF, HARD_LIMITS, INT_COLUMNS, IQR_K, LOAD_ORDER, MAX_REJECT_RATIO,
-    MESI_IT, NA_VALUES, NATURAL_KEY, NULLABLE, OPTIONAL_SOURCES, OUTLIER_COLUMNS, PIATTAFORME, PIATTAFORME_ALIASES, PAESE_SCONOSCIUTO, PAESI, PAESI_ALIASES,
+    MESI_IT, NA_VALUES, NATURAL_KEY, NULLABLE, OPTIONAL_SOURCES, OPTIONAL_TABLES,
+    SENTIMENT_ENABLED, SENTIMENT_ERROR_POLICY, SENTIMENTI, OUTLIER_COLUMNS, PIATTAFORME, PIATTAFORME_ALIASES, PAESE_SCONOSCIUTO, PAESI, PAESI_ALIASES,
     PCT_COLUMNS, PERIODI_STAGIONE, PROMO_CANALI_TUTTI, PROMO_RULES, RENAME, STAGIONI,
     LOCAL_TABLES, MIN_SOURCES_OK, ORIGIN_ID_COLUMNS, PREFIX_IDS, SHARED_TABLES, SOURCE_DATABASES,
     SOURCE_ERROR_POLICY, SOURCE_TABLES,
@@ -1186,6 +1187,9 @@ def quarantine_rejected(tables: dict, raw: dict):
             df = pd.DataFrame(rows, columns=["codice_promo", "canale"])
             clean[name] = df[df["canale"].isin(clean["canali"]["canale"])]
             continue
+        if name == "recensioni_motivi":   # la riempie analyze_sentiment, dopo la quarantena
+            clean[name] = pd.DataFrame(columns=TABLES[name][1])
+            continue
 
         df = t[name]
         # chiavi esterne verso tabelle già pulite
@@ -1245,6 +1249,78 @@ def quarantine_rejected(tables: dict, raw: dict):
 
 
 # ---------------------------------------------------------------------------
+# 8b) SENTIMENT ANALYSIS delle recensioni (prima della validazione e del salvataggio)
+# ---------------------------------------------------------------------------
+SENTIMENT_COLUMNS = ["sentiment", "sentiment_confidenza", "sentiment_metodo", "sentiment_frasi",
+                     "sentiment_testo_intero", "sentiment_concordano"]
+
+
+@task
+def analyze_sentiment(clean: dict):
+    """Sentiment delle recensioni già pulite (testo con dati personali oscurati), con la logica del
+    notebook sentiment_colab.ipynb (modulo sentiment.py):
+      - recensioni.sentiment*  -> sentiment complessivo, confidenza, metodo, sentiment delle frasi...
+      - recensioni_motivi      -> un pezzo di testo per riga, con categoria e sentiment
+    I testi già analizzati sono in cache: i modelli si caricano solo per i testi nuovi.
+    Restituisce (clean, info); info["preserve"] dice al caricamento quali colonne non sovrascrivere."""
+    clean = dict(clean)
+    r = clean["recensioni"].copy()
+    for c in SENTIMENT_COLUMNS:
+        r[c] = None
+    motivi = pd.DataFrame(columns=TABLES["recensioni_motivi"][1])
+    testi = r["testo"].dropna()
+    info = {"stato": "eseguita", "recensioni": int(len(r)), "con_testo": int(len(testi))}
+
+    if not SENTIMENT_ENABLED:
+        info["stato"] = "disattivata"
+        logger.info("Sentiment: disattivata (SENTIMENT_ENABLED=0); il sentiment già salvato non viene toccato.")
+    elif testi.empty:
+        info["stato"] = "nessun testo"
+        logger.info("Sentiment: nessuna recensione con testo da analizzare.")
+    else:
+        try:
+            import sentiment as sa   # importa torch/transformers solo qui
+            risultati = sa.analizza_recensioni(testi.tolist(), log=logger.info)
+        except Exception as e:
+            if SENTIMENT_ERROR_POLICY == "fail":
+                raise
+            info.update(stato="saltata", errore=f"{type(e).__name__}: {e}"[:500])
+            logger.error(f"Sentiment saltata ({info['errore']}). Le recensioni si caricano senza aggiornare "
+                         f"il sentiment (SENTIMENT_ERROR_POLICY='skip').")
+        else:
+            res = r["testo"].map(lambda t: risultati.get(t) if isinstance(t, str) else None)
+            ok = res.notna()
+            r.loc[ok, "sentiment"] = res[ok].map(lambda x: x["sentiment"])
+            r.loc[ok, "sentiment_confidenza"] = res[ok].map(lambda x: float(x["score"]))
+            r.loc[ok, "sentiment_metodo"] = res[ok].map(lambda x: x["metodo"])
+            r.loc[ok, "sentiment_frasi"] = res[ok].map(lambda x: x["sentiment_frasi"])
+            r.loc[ok, "sentiment_testo_intero"] = res[ok].map(lambda x: x["sentiment_testo"])
+            r.loc[ok, "sentiment_concordano"] = r.loc[ok, "sentiment"] == r.loc[ok, "sentiment_frasi"]
+            righe = [(idr, i, m["categoria"], m["sentiment"], m["score_categoria"], m.get("score_sentiment"),
+                      m["citazione"], bool(m.get("regola", False)))
+                     for idr, x in zip(r.loc[ok, "id_recensione"], res[ok])
+                     for i, m in enumerate(x["motivi"], 1)]
+            motivi = pd.DataFrame(righe, columns=TABLES["recensioni_motivi"][1])
+
+            distrib = r.loc[ok, "sentiment"].value_counts().to_dict()
+            info.update(analizzate=int(ok.sum()), distribuzione=distrib, motivi=len(motivi),
+                        non_concordano=int((r["sentiment_concordano"] == False).sum()))  # noqa: E712
+            logger.info(f"Sentiment: {int(ok.sum())} recensioni analizzate {distrib}; {len(motivi)} motivi "
+                        f"in {motivi['categoria'].nunique() if len(motivi) else 0} categorie.")
+            if info["non_concordano"]:
+                logger.warning(f"Sentiment: {info['non_concordano']} recensioni con sentiment complessivo diverso "
+                               f"da quello delle frasi (sentiment_concordano = FALSE): da ricontrollare.")
+            if len(motivi):
+                top = motivi.groupby("categoria")["sentiment"].value_counts().unstack(fill_value=0)
+                logger.info("Sentiment per categoria:\n" + top.to_string())
+
+    # se l'analisi non è stata fatta, il sentiment già salvato nel database resta com'è
+    info["preserve"] = {} if info["stato"] == "eseguita" else {"recensioni": SENTIMENT_COLUMNS}
+    clean["recensioni"], clean["recensioni_motivi"] = r, motivi
+    return clean, info
+
+
+# ---------------------------------------------------------------------------
 # 9) VALIDAZIONE FINALE
 # ---------------------------------------------------------------------------
 @task
@@ -1255,7 +1331,7 @@ def validate_data(clean: dict) -> dict:
         df = clean.get(name)
         _, cols, pk = TABLES[name]
         if df is None or df.empty:
-            if name in OPTIONAL_SOURCES:
+            if name in OPTIONAL_TABLES:
                 logger.info(f"[{name}] tabella facoltativa vuota: nessun record da caricare.")
             else:
                 errors.append(f"[{name}] tabella vuota: nessun record da caricare.")
@@ -1282,8 +1358,12 @@ def validate_data(clean: dict) -> dict:
         if n:
             errors.append(f"[{child}] {n} valori di {ccols} senza corrispondenza in {parent}.")
 
-    p, o = clean["prenotazioni"], clean["occupazione"]
+    p, o, r = clean["prenotazioni"], clean["occupazione"], clean["recensioni"]
+    m = clean["recensioni_motivi"]
     checks = [
+        ("recensioni", r["sentiment"].notna() & ~r["sentiment"].isin(SENTIMENTI), "sentiment fuori dominio"),
+        ("recensioni", r["sentiment"].notna() & r["testo"].isna(), "sentiment su recensione senza testo"),
+        ("recensioni_motivi", ~m["sentiment"].isin(SENTIMENTI), "sentiment dei motivi fuori dominio"),
         ("prenotazioni", ~p["stato"].isin(STATI), "stato fuori dominio"),
         ("prenotazioni", p["totale_ospiti"] <= 0, "prenotazioni con 0 ospiti"),
         ("prenotazioni", p["check_out"] <= p["check_in"], "check_out non successivo al check_in"),
@@ -1310,10 +1390,13 @@ def validate_data(clean: dict) -> dict:
 # 10) CARICAMENTO SU POSTGRESQL
 # ---------------------------------------------------------------------------
 @task
-def load_data(clean: dict, rejected: pd.DataFrame) -> dict:
+def load_data(clean: dict, rejected: pd.DataFrame, preserve: dict | None = None) -> dict:
     """Crea schema e tabelle se mancano e carica ogni tabella (nell'ordine delle chiavi esterne)
     con INSERT ... ON CONFLICT DO UPDATE: rilanciare la pipeline non crea duplicati e aggiorna
-    i record modificati. Tutto in un'unica transazione: o si carica tutto o niente."""
+    i record modificati. Tutto in un'unica transazione: o si carica tutto o niente.
+    `preserve` = {tabella: [colonne]}: colonne che sui record già presenti NON vengono sovrascritte
+    (es. il sentiment quando in questa esecuzione l'analisi è stata saltata)."""
+    preserve = preserve or {}
     result = {}
     conn = get_connection()
     try:
@@ -1329,7 +1412,11 @@ def load_data(clean: dict, rejected: pd.DataFrame) -> dict:
                 if not records:
                     result[name] = {"inserted": 0, "updated": 0, "unchanged": 0}
                     continue
-                updatable = [c for c in cols if c not in pk]
+                if name == "recensioni_motivi":
+                    # i motivi di una recensione si sostituiscono in blocco (possono cambiare numero)
+                    ids = sorted(set(out["id_recensione"]))
+                    cur.execute(f"DELETE FROM {DB_SCHEMA}.{table} WHERE id_recensione = ANY(%s)", (ids,))
+                updatable = [c for c in cols if c not in pk and c not in preserve.get(name, [])]
                 if updatable:
                     set_sql = ", ".join(f"{c} = EXCLUDED.{c}" for c in updatable)
                     if name in ("prenotazioni", "occupazione", "recensioni"):
