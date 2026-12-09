@@ -13,6 +13,7 @@ il progetto, non tutta alla fine.
 | `diagrams/` | Sorgenti D2 + SVG dei diagrammi, con mini guida per modificarli | Team Web |
 | `istruzioni_installazione.md` | Come far partire il progetto da zero | Entrambi |
 | `report_analisi.md` | Risultati dell'analisi, pregi e limiti della AI | Team Dati |
+| [`ai/README.md`](../ai/README.md) | Guida al triage AI dei testi ospiti (mock oggi, Jev domani) | Team Dati |
 
 ## Regola
 

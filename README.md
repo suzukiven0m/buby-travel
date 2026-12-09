@@ -7,7 +7,7 @@
 
 | Team | Compito | Cartelle di lavoro |
 |------|---------|--------------------|
-| **Dati / AI** (Data Analyst e AI Specialist) | Pulire i dati, analizzarli, elaborare testi ed email | `data/`, `pipeline/` |
+| **Dati / AI** (Data Analyst e AI Specialist) | Pulire i dati, analizzarli, elaborare testi ed email | `data/`, `pipeline/`, `ai/` |
 | **Web** (Web Solutions Architect) | Costruire il sito: database, API, interfaccia | `backend/`, `frontend/` |
 
 I due team si parlano tramite il **contratto dati** (`contract/`):
@@ -23,10 +23,14 @@ buby/
 │   ├── clean/    ← dati puliti e ordinati (tabelle CSV)
 │   └── enriched/ ← testi elaborati dall'AI, formato JSONL per la ML
 ├── pipeline/     ← script numerati: trasformano raw → clean → enriched
+├── ai/           ← triage AI dei testi ospiti (team Dati): guida + script
 ├── backend/      ← API (FastAPI) + database PostgreSQL
 ├── frontend/     ← interfaccia web: dashboard, ricerca, assistente
 └── docs/         ← dizionario dei dati, architettura, istruzioni
 ```
+
+Il componente AI del team Dati (triage di recensioni ed email, mock oggi e
+Jev domani) è documentato passo passo in [`ai/README.md`](ai/README.md).
 
 ## Diagrammi (il progetto a colpo d'occhio)
 
