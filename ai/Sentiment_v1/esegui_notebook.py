@@ -3,8 +3,8 @@ Esegue sentiment_colab.ipynb fuori da Jupyter/Colab, cella per cella, nello stes
 
 Salta le righe che iniziano con "%" o "!" (es. %pip install: le librerie devono esserci già).
 I risultati finiscono dove li mette il notebook (OUT_DIR, di solito risultati_sentiment/).
-Attenzione: i risultati si accumulano tra un'esecuzione e l'altra (recensioni nuove aggiunte, quelle con il
-contenuto cambiato sostituite); per rifare un'analisi da capo sposta prima i file di OUT_DIR in una sottocartella.
+Attenzione: i risultati si accumulano tra un'esecuzione e l'altra (recensioni nuove aggiunte, quelle con
+contenuto o analisi cambiati sostituite); per rifare un'analisi da capo sposta prima i file di OUT_DIR in una sottocartella.
 Sulla CPU, con un modello o una configurazione nuova, 300 recensioni richiedono circa un'ora: conviene
 lanciarlo in background e salvare l'output in un log, es. su Linux/macOS
     nohup python esegui_notebook.py > run.log 2>&1 &
@@ -14,6 +14,7 @@ Uso (dalla cartella del notebook: i percorsi della cella Config sono relativi):
     python esegui_notebook.py --notebook altro.ipynb
 """
 import argparse
+import io
 import json
 import sys
 import time
@@ -41,5 +42,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdout, io.TextIOWrapper):  # non tutti gli stream sostituiti ce l'hanno
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

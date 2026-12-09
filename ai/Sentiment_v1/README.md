@@ -53,12 +53,14 @@ librerie che su Colab mancano, con la stessa versione di `transformers` di `requ
 
 I due file dei risultati identificano una recensione allo stesso modo: `file_csv` + `riga_csv`
 (nome del CSV di partenza e riga, 0 = prima riga di dati), e si collegano con queste due colonne.
-Rilanciando il notebook le recensioni nuove vengono aggiunte, quelle con il contenuto cambiato vengono
-sostituite, le altre restano come sono. I file vengono scritti prima in un file temporaneo e poi sostituiti
+Rilanciando il notebook le recensioni nuove vengono aggiunte, quelle con il contenuto o il risultato
+dell'analisi cambiato (modelli, soglie o regole diversi) vengono sostituite, le altre restano come sono.
+I file vengono scritti prima in un file temporaneo e poi sostituiti
 in un colpo solo: un'interruzione a metà non li rovina.
 
 La cache si invalida da sola quando cambiano modelli, soglie, regole o i file del modello addestrato;
-se cambi il codice delle funzioni di analisi alza `"formato"` nella cella 3.2.
+se cambi il codice delle funzioni di analisi alza `"formato"` nella cella 3.2. Quando la cache si
+invalida e ricalcola i sentiment, anche le righe già salvate nei due file di output vengono aggiornate.
 
 ## Limiti noti
 
