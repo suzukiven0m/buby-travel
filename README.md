@@ -48,8 +48,9 @@ Jev domani) è documentato passo passo in [`ai/README.md`](ai/README.md).
 3. **Settimana 7–8:** si sostituiscono i mock con i dati veri. Se il contratto è stato
    rispettato, lo scambio è semplice. Poi: test, demo finale.
 
-**Regola d'oro:** il contratto si congela al SAL 1 (20 novembre).
-Dopo quella data, chi vuole cambiare qualcosa deve acordarsi con l'altro team.
+**Regola d'oro:** il contratto si congela il **30 dicembre** (termine concesso
+dal cliente dopo il SAL 1 del 20 novembre). Fino ad allora si cambia solo con
+l'accordo di entrambi i team; dopo, il contratto è congelato.
 
 ## Piccolo glossario
 

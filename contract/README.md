@@ -17,8 +17,9 @@ senza bloccarsi a vicenda.
 2. Il team Web dice di quali campi ha bisogno per dashboard e assistente.
 3. Si scrive tutto in `CONTRATTO.md` e si creano 2–3 file di esempio in `esempi/`.
 4. Il team Web usa gli esempi come **mock** finché i dati veri non sono pronti.
-5. **SAL 1 (20 novembre): il contratto si congela.** Da lì in poi si cambia
-   solo con l'accordo di entrambi i team.
+5. **Il contratto si congela il 30 dicembre** (termine concesso dal cliente:
+   il freeze previsto al SAL 1 del 20 novembre è stato posticipato). Fino ad
+   allora si cambia solo con l'accordo di entrambi i team.
 
 ## Perché gli esempi sono importanti
 
