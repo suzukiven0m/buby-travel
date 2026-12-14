@@ -1,11 +1,12 @@
 """Esporta i risultati del sentiment dal database in data/sentiment_precalcolato.json.
-Quel file va su git (pochi KB): chi non ha torch né il servizio carica lo stesso il sentiment.
+Quel file va su git (qualche centinaio di KB): chi non ha torch né il servizio carica lo stesso il sentiment.
 
 Si lancia dopo un run della pipeline con il modello (o il servizio):
     python esporta_sentiment.py
 Prende solo le recensioni che hanno già il sentiment nel database.
 """
 import json
+import os
 from datetime import datetime
 
 from config import DB_SCHEMA, SENTIMENT_PRECALCOLATO, get_connection
@@ -15,6 +16,7 @@ def main():
     conn = get_connection()
     try:
         with conn.cursor() as cur:
+            # pi-lens-ignore: S608 — DB_SCHEMA è una costante d'ambiente fidata, non input utente
             cur.execute(f"""
                 SELECT r.testo, r.sentiment, r.sentiment_confidenza, r.sentiment_metodo, r.sentiment_frasi,
                        r.sentiment_testo_intero,
@@ -41,9 +43,14 @@ def main():
         risultati[testo] = {"sentiment": sent, "score": float(conf), "metodo": metodo,
                             "sentiment_frasi": frasi, "sentiment_testo": intero, "motivi": motivi}
 
-    with open(SENTIMENT_PRECALCOLATO, "w", encoding="utf-8") as f:
-        json.dump({"creato_il": datetime.now().isoformat(timespec="seconds"), "testi": len(risultati),
-                   "risultati": risultati}, f, ensure_ascii=False, indent=1, sort_keys=True)
+    contenuto = json.dumps({"creato_il": datetime.now().isoformat(timespec="seconds"), "testi": len(risultati),
+                            "risultati": risultati}, ensure_ascii=False, indent=1, sort_keys=True)
+    # atomico come sentiment.salva_sicuro, ma inline: importare sentiment porterebbe torch, che qui non serve
+    tmp = SENTIMENT_PRECALCOLATO + ".tmp"
+    # pi-lens-ignore: unchecked-throwing-call-python
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(contenuto)
+    os.replace(tmp, SENTIMENT_PRECALCOLATO)
     print(f"Scritti {len(risultati)} risultati in {SENTIMENT_PRECALCOLATO}")
 
 

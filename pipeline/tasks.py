@@ -1300,7 +1300,8 @@ def analyze_sentiment(clean: dict):
             distrib = r.loc[ok, "sentiment"].value_counts().to_dict()
             info.update(fonte=fonte, analizzate=int(ok.sum()), distribuzione=distrib, motivi=len(motivi),
                         non_concordano=int((r["sentiment_concordano"] == False).sum()))  # noqa: E712
-            senza = int(r["testo"].notna().sum() - ok.sum())
+            # stesso filtro di fonte_sentiment.ottieni_risultati: testi vuoti o di soli spazi non vanno analizzati
+            senza = int((r["testo"].fillna("").str.strip() != "").sum() - ok.sum())
             if senza:
                 # succede col file precalcolato: le recensioni nuove non ci sono ancora
                 info.update(stato="parziale", errore=f"{senza} recensioni senza sentiment (fonte: {fonte})")
