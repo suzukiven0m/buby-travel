@@ -30,9 +30,10 @@ estrae dai 6 DB sorgente, pulisce e carica qui. Il backend legge in sola lettura
 Per ogni campo: nome, tipo, significato, esempio → dizionario dati (`docs/dizionario_dati.md`,
 da completare dal team Dati sui nomi reali qui sopra).
 
-**Nota demo**: il caricamento demo attuale non popola `recensioni` (il CSV sorgente è nel
-vecchio formato senza `id_prenotazione`). L'API gestisce il caso vuoto; il team Dati deve
-rigenerare `pipeline/data/recensioni.csv` nel formato richiesto dalla pipeline.
+**Nota demo**: il DW demo contiene 270 recensioni (`pipeline/data/recensioni.csv` rigenerato
+nel formato nuovo da `pipeline/rigenera_recensioni.py`, ognuna collegata a una prenotazione
+reale). Le colonne sentiment restano NULL sulla macchina demo senza torch: per il sentiment
+completo vedi il runbook in `pipeline/README.md` ("Provare il sentiment completo").
 
 ## 2. Formato di scambio
 
