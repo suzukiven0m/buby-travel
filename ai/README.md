@@ -1,5 +1,19 @@
 # Triage AI dei testi ospiti (team DA)
 
+> **Stato nel repo:** questo è un **tutorial didattico** per costruire un triage
+> di recensioni/email (classificatore mock → Jev). Il codice che descrive
+> (`ai/classifica.py`, `ai/jev_client.py`, `ai/schema.sql`, `ai/genera_testi_demo.py`,
+> `ai/requirements.txt`, `ai/.env.example`) **non è committato nel repo**: va creato
+> seguendo la guida. Lo schema `buby_travel_ai` e la tabella `testi_classificati`
+> esistono nel DW locale come residuo di un'esecuzione passata, ma senza il codice
+> non sono riproducibili da un clone.
+>
+> Il componente di analisi del testo **effettivamente implementato** è la
+> **sentiment analysis** delle recensioni: vedi
+> [`ai/Sentiment_v1/README.md`](Sentiment_v1/README.md) (notebook) e
+> `pipeline/sentiment.py` + [`pipeline/README.md`](../pipeline/README.md)
+> (integrazione nella pipeline, file precalcolato, servizio live).
+
 Ciao! Questa guida ti porta da zero a un piccolo componente di analisi del
 testo che classifica recensioni e email degli ospiti: sentiment (positivo,
 neutro, negativo), urgenza (da 0 a 2) e categoria (pulizia, prezzo, posizione,

@@ -1,3 +1,10 @@
+> **Specifica di design, non stato corrente.** Elenca le schede e i blocchi previsti
+> per l'analisi; non tutto è implementato. Le viste attive oggi sono in
+> `frontend/README.md` (dashboard, reputazione, ricerca, inbox) e gli endpoint reali
+> in `docs/api.md`. In particolare **Previsione** (forecast) e la **pagina iniziale
+> personalizzabile** non sono implementate; Occupazione e Reputazione sono attive,
+> Ricavi/prezzi e Ospiti sono coperti solo in parte dai KPI occupazione/domanda.
+
 Schede:
 - 
 1. Occupazione

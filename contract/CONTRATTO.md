@@ -32,10 +32,11 @@ da completare dal team Dati sui nomi reali qui sopra).
 
 **Nota demo**: il DW demo contiene 270 recensioni (`pipeline/data/recensioni.csv` rigenerato
 nel formato nuovo da `pipeline/rigenera_recensioni.py`, ognuna collegata a una prenotazione
-reale). Le colonne sentiment restano NULL sulla macchina demo senza torch: per il sentiment
-completo vedi il runbook in `pipeline/README.md` ("Provare il sentiment completo").
-L'esecuzione demo senza torch è `PARTIAL` (sentiment saltato, motivo dichiarato in
-`pipeline_runs`); con le dipendenze sentiment installate è `SUCCESS`.
+reale) **con sentiment popolato**: senza torch il sentiment arriva dal file precalcolato
+`pipeline/data/sentiment_precalcolato.json` (su git, ~330 KB), quindi l'esecuzione demo è
+`SUCCESS`. `PARTIAL` solo se il precalcolato manca/è corto con policy `skip` (il sentiment già
+salvato non viene cancellato). Per ricalcolare col modello o col servizio: runbook in
+`pipeline/README.md` ("Provare il sentiment completo").
 
 ## 2. Formato di scambio
 
