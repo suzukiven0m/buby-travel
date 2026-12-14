@@ -24,13 +24,13 @@ npm run dev      # http://localhost:5173
 
 Altri comandi:
 
-- `npm run test` — esegue i test Vitest (`properties.test.ts`, `client.test.ts`, `session.test.ts`)
+- `npm run test` — esegue i test Vitest (`properties.test.ts`, `client.test.ts`, `session.test.ts`, `intervallo.test.ts`)
 - `npm run build` — controllo tipi TypeScript (`tsc --noEmit`) + build produzione Vite
 
 ## Sezioni della Control Room
 
 - **Command Center**: KPI reali da `/api/kpi/occupazione` e `/api/kpi/domanda`, filtro rapido per Portafoglio (6), Area Lago (3), Area Montagna (3) o singola struttura (`S01`–`S06`), confronto live Lago vs Montagna, grafici temporali (`mese`/`giorno`), mix canali/paesi/trattamenti e simulatore What-If.
-- **Reputazione AI**: legge `/api/kpi/reputazione` e `/api/recensioni` (mostra lo stato vuoto reale finché il DW demo ha 0 recensioni).
+- **Reputazione AI**: legge `/api/kpi/reputazione` e `/api/recensioni` (DW demo: 270 recensioni reali con voto e testo; il sentiment è nel DW ma non ancora esposto dall'API).
 - **Booking Intelligence**: ricerca paginata su `/api/prenotazioni`, filtri per area/struttura/stato/canale/tipologia, export CSV pagina e drawer di dettaglio.
 - **Smart Inbox HITL & Login**: pronti per i futuri endpoint backend del collega (`POST /api/auth/login`, `GET/PATCH /api/guest-requests`), con fallback automatico in modalità dimostrativa sulle 6 strutture reali finché quegli endpoint non sono attivi.
 - **Command Palette (`Ctrl+K` / `Cmd+K`)**: navigazione rapida tra viste, aree e singole strutture.

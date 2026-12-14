@@ -1,5 +1,12 @@
 # data/ — I dati in tre stadi
 
+> **Stato attuale:** queste tre cartelle sono **segnaposto vuoti** (solo `.gitkeep`).
+> Il flusso `raw → clean → enriched` descritto qui sotto è il modello storico del
+> progetto, **non implementato**. Il percorso reale dei dati è: CSV demo in
+> `pipeline/data/` → 6 database sorgente (`crea_database_demo.py`) → ETL Prefect
+> (`pipeline/flow.py`) → data warehouse PostgreSQL `buby_travel_dw`. Vedi
+> [`pipeline/README.md`](../pipeline/README.md).
+
 I dati attraversano tre cartelle, in ordine. Ogni cartella è un "passo" della pipeline. **Si va solo avanti, mai indietro.**
 
 ```

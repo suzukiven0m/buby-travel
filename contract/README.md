@@ -9,7 +9,7 @@ senza bloccarsi a vicenda.
 | File | A cosa serve |
 |------|--------------|
 | `CONTRATTO.md` | Lo schema dei dati: tabelle, campi, tipi, significato |
-| `esempi/` | File di esempio (JSON e JSONL) con la forma esatta dei dati |
+| `esempi/` | File di esempio (JSON) con la forma esatta dei dati |
 
 ## Come si usa
 

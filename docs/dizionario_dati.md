@@ -7,18 +7,20 @@
 
 Per ogni tabella, elencare i campi con: nome esatto, tipo, significato, esempio.
 
-### Esempio di riga (da sostituire con i campi veri)
+### Esempio di riga (sui nomi reali del DW)
 
 | Tabella | Campo | Tipo | Significato | Esempio |
 |---------|-------|------|-------------|---------|
-| fact_booking | stay_start | data (ISO) | Primo giorno di soggiorno | 2026-07-14 |
+| prenotazioni | check_in | date (ISO) | Primo giorno di soggiorno | 2025-06-01 |
 
-## Tabelle
+## Tabelle (schema reale `buby_travel_dw`, DDL in `pipeline/config.py`)
 
-- [ ] dim_property
-- [ ] dim_date
-- [ ] dim_channel
-- [ ] fact_booking
-- [ ] fact_occupancy
-- [ ] fact_review
-- [ ] message (inclusi i campi prodotti dalla AI)
+- [ ] dominio: `aree`, `paesi`, `trattamenti`, `canali`
+- [ ] anagrafiche: `strutture`, `periodi_apertura`, `camere`, `stagionalita`, `eventi`
+- [ ] tariffe: `promozioni`, `promozioni_canali`, `listino`
+- [ ] operativi: `prenotazioni`, `occupazione_giornaliera`, `recensioni`, `recensioni_motivi`
+- [ ] qualità/log: `scarti`, `pipeline_logs`, `pipeline_runs`
+- [ ] viste: `v_recensioni`, `v_sentiment_categorie`, `v_riepilogo_fonti`
+
+I campi principali sono già descritti in `contract/CONTRATTO.md` §1; qui il team Dati
+estende campo per campo (nome esatto, tipo, significato, esempio) sui nomi reali qui sopra.

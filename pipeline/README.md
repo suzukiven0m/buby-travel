@@ -197,14 +197,22 @@ cache diverge e i testi vengono rianalizzati.
 - **Modello addestrato**: copia la cartella `modelli/sentiment_ft_v3` nella cartella della pipeline
   (oppure indica il percorso in `SENTIMENT_MODEL_FT`). Se manca, il sentiment complessivo viene da
   regole e nlptown, come nel notebook.
-- **Se i modelli non sono disponibili** (librerie non installate, niente internet al primo
-  download): con `SENTIMENT_ERROR_POLICY=skip` (predefinito) i dati si caricano lo stesso,
+- **Da dove arriva il sentiment** (`fonte_sentiment.py`), in quest'ordine:
+  1. il **servizio sentiment** se `SENTIMENT_SERVICE_URL` è impostata (vedi sotto);
+  2. il **modello locale** (`sentiment.py`, serve torch);
+  3. il **file precalcolato** `data/sentiment_precalcolato.json` (su git, ~330 KB): i risultati
+     dell'ultimo run col modello. Così anche una macchina senza torch carica il sentiment (`SUCCESS`).
+- **Se nessuna fonte funziona** (librerie non installate, niente internet al primo
+  download, file assente): con `SENTIMENT_ERROR_POLICY=skip` (predefinito) i dati si caricano lo stesso,
   l'esecuzione risulta `PARTIAL` e il sentiment già salvato **non viene cancellato**. Con `fail` la
   pipeline si ferma. `SENTIMENT_ENABLED=0` disattiva il passo.
+- **Se il file precalcolato non conosce alcune recensioni** (arrivate dopo): quelle restano senza
+  sentiment, l'esecuzione risulta `PARTIAL` col motivo, e il sentiment già salvato non viene toccato.
+  Le completa `aggiorna_sentiment.py` (vedi sotto).
 - **Dipendenze facoltative**: `torch`, `transformers`, `accelerate`, `sentencepiece`, `protobuf`
-  sono in `requirements-sentiment.txt` (commentati anche in `requirements.txt`). Senza di essi la
-  pipeline carica le recensioni senza sentiment (policy `skip`, esecuzione `PARTIAL`); installali
-  per analizzare i testi: `pip install -r requirements.txt -r requirements-sentiment.txt`.
+  sono in `requirements-sentiment.txt` (commentati anche in `requirements.txt`). Servono solo sulla
+  macchina che fa girare il modello (o il servizio):
+  `pip install -r requirements.txt -r requirements-sentiment.txt`.
 - **Tempi**: la prima volta i modelli vengono scaricati (qualche GB in tutto). Sulla CPU, 300 recensioni nuove
   richiedono circa un'ora; i rilanci successivi usano la cache.
 
@@ -214,9 +222,8 @@ più `esegui_notebook.py`.
 ## Provare il sentiment completo (macchina con più RAM)
 
 Il sentiment tiene in memoria 4 modelli fp32 (~4 GB): serve una macchina con **almeno 8 GB di RAM
-totali (≥6 GB liberi)**. La macchina demo può restare senza torch: le recensioni si caricano lo stesso (esecuzione
-`PARTIAL`, colonne sentiment NULL) e, se vuoi il sentiment anche lì, riporti il database già
-calcolato (passo 7, facoltativo).
+totali (≥6 GB liberi)**. La macchina demo può restare senza torch: usa il file precalcolato
+(`SUCCESS` con il sentiment) oppure chiama il servizio sentiment.
 
 Prerequisiti: Python 3.12, Docker, internet (~3 GB di modelli da Hugging Face al primo run) e il
 modello addestrato `sentiment_ft_v3` dal Drive del team (mai su git).
@@ -286,7 +293,15 @@ Poi `pytest` nel backend e pagina Reputazione nel frontend: sentiment e categori
 ridurre i modelli); niente internet → i modelli base non si scaricano, run `PARTIAL` dichiarato;
 errore API transformers → il pin è `transformers==5.23.0`, segnala al team prima di cambiarlo.
 
-**7. Ritorno facoltativo sulla macchina demo** (per mostrare il sentiment senza torch):
+**7. Aggiornare il file precalcolato** (così le macchine senza torch hanno gli stessi risultati):
+
+```bash
+python esporta_sentiment.py   # scrive data/sentiment_precalcolato.json dal database
+```
+
+Poi metti su git il file aggiornato (una PR piccola). È il modo consigliato: niente dump, niente Drive.
+
+**8. In alternativa, il dump del database** (sostituisce tutto il DW sulla macchina demo):
 
 ```bash
 # sulla macchina capace:
@@ -300,6 +315,54 @@ docker exec -i buby-postgres pg_restore -U buby -d buby_travel --clean --if-exis
 demo con torch installato i testi già analizzati non si rifanno. Senza date preservate la cache si
 ricalcola (mai risultati vecchi).
 
+## Servizio sentiment (recensioni nuove, senza torch dappertutto)
+
+Il modello gira **in un posto solo**, come servizio web; la pipeline e `aggiorna_sentiment.py` lo
+chiamano via HTTP. Il modello (~1 GB) non va mai su git: sta sulla macchina del servizio.
+
+```
+recensione nuova ──► pipeline / database (sentiment NULL)
+                              │
+                 aggiorna_sentiment.py  ── POST /analizza ──►  servizio_sentiment.py
+                              │                                (modelli caricati una volta)
+                              ▼
+                 recensioni.sentiment* + recensioni_motivi  ──►  pagina Reputazione
+```
+
+**Avviare il servizio** (sulla macchina con RAM, torch e il modello in `modelli/sentiment_ft_v3`):
+
+```bash
+pip install -r requirements.txt -r requirements-servizio.txt
+export SENTIMENT_SERVICE_KEY="una-chiave-a-scelta"   # facoltativa, consigliata se non è solo locale
+uvicorn servizio_sentiment:app --host 0.0.0.0 --port 8003
+curl localhost:8003/salute   # {"stato":"ok","modelli_caricati":true,"modello_addestrato":true,...}
+```
+
+I modelli si caricano all'avvio (qualche secondo, ~4 GB di RAM). `POST /analizza` con
+`{"testi": [...]}` (max 200 testi, 5000 caratteri l'uno) restituisce `{"risultati": {testo: risultato}}`.
+Usa la stessa cache della pipeline: un testo già visto risponde subito; uno nuovo ~1-2 s su CPU.
+
+**Usarlo dalla pipeline** (anche su una macchina senza torch):
+
+```bash
+export SENTIMENT_SERVICE_URL="http://indirizzo-del-servizio:8003"
+export SENTIMENT_SERVICE_KEY="la-stessa-chiave"
+python flow.py   # log: "Sentiment (servizio): 270 recensioni analizzate ..."
+```
+
+Se il servizio non risponde, la pipeline prova il modello locale e poi il file precalcolato.
+
+**Completare le recensioni senza sentiment** senza rifare tutta la pipeline:
+
+```bash
+python aggiorna_sentiment.py            # un giro: tutte le recensioni con sentiment NULL (max 200)
+python aggiorna_sentiment.py --ogni 60  # sempre acceso: un giro al minuto, riprova se il servizio è giù
+```
+
+Dove ospitarlo: serve una macchina con ≥8 GB di RAM (i piani gratuiti da 512 MB-1 GB non bastano).
+Per la demo va bene il PC di chi ha il modello; per tenerlo sempre acceso, una piccola VM o
+Hugging Face Spaces.
+
 ## Esito sui 6 database demo
 
 Lette 18.064 righe dalle 6 fonti, incluse le 6 copie delle tabelle condivise (le copie identiche
@@ -307,8 +370,10 @@ unificate sono 405) e 270 recensioni. Caricate 17.673 righe: 13.882 prenotazioni
 occupazione, 591 righe di listino e 270 recensioni, tutte collegate a prenotazioni reali (4 flag
 non bloccanti `testo_molto_breve`). In quarantena 6 giorni di occupazione con più camere occupate
 che disponibili; rimosse 26 prenotazioni duplicate identiche. Il risultato è identico a quello
-ottenuto dai file singoli. Senza le dipendenze sentiment l'esecuzione è `PARTIAL` (sentiment
-saltato, colonne NULL): per il sentiment completo vedi il runbook qui sopra.
+ottenuto dai file singoli. Sentiment col modello addestrato `sentiment_ft_v3`: 270/270 recensioni
+(184 positive, 66 negative, 20 neutre), 1189 motivi, esecuzione `SUCCESS` (47 s su un Mac con 24 GB,
+modelli base già scaricati). Senza torch, col file precalcolato, il risultato è identico riga per
+riga; anche passando dal servizio. Senza torch e senza file l'esecuzione è `PARTIAL` (sentiment saltato).
 
 ## Query utili
 

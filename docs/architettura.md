@@ -11,8 +11,12 @@ Colori ovunque: **blu = team DA** (dati), **verde = team WSA** (web),
 
 ![Vista d'insieme dell'app](diagrams/architettura.svg)
 
-- Il **frontend** (WSA, `frontend/`) è ancora da costruire: oggi c'è solo il
-  README. Userà le API del backend.
+- Il **frontend** (WSA, `frontend/`) è una app **React 19 + Vite + TypeScript**
+  (Control Room): Command Center (dashboard KPI), Reputazione AI, Booking
+  Intelligence (ricerca), Smart Inbox HITL e login, con Command Palette.
+  Consuma le API del backend; inbox e login usano un fallback dimostrativo
+  finché gli endpoint dedicati (`/api/auth/login`, `/api/guest-requests`) non
+  sono attivi.
 - Il **backend** (WSA, `backend/`) è una FastAPI con 19 endpoint in **sola
   lettura**: non scrive mai nel database. Elenco completo in [api.md](api.md).
 - Il **database** è un PostgreSQL unico (schema `buby_travel_dw`, container

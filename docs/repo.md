@@ -9,11 +9,11 @@ Guida per chi non ha mai gestito un repo condiviso. Il repo è su GitHub:
 
 | Cartella | Team | Cosa contiene |
 |----------|------|---------------|
-| `data/` | DA | raw (mai modificati), clean, enriched |
+| `data/` | DA | raw/clean/enriched (segnaposto vuoti; dati reali in `pipeline/data/` → DW) |
 | `pipeline/` | DA | ETL Prefect, database demo, CSV |
 | `docs/dizionario_dati.md` | DA | significato di ogni campo |
 | `backend/` | WSA | API FastAPI + test |
-| `frontend/` | WSA | interfaccia web (da costruire) |
+| `frontend/` | WSA | interfaccia web React (Control Room: dashboard, reputazione, ricerca, inbox) |
 | `docs/api.md`, `docs/architettura.md` | WSA | documentazione API e architettura |
 | `contract/` | **insieme** | il patto su schema e formato dei dati |
 | `README.md`, `PROJECT_OBJECTIVES.md` | **insieme** | obiettivi e regole |

@@ -18,19 +18,19 @@ un accordo scritto su *quali dati* vengono scambiati e *in quale formato*.
 ```
 buby/
 ├── contract/     ← il contratto dati: schema + esempi (accordo tra i team)
-├── data/
-│   ├── raw/      ← dati originali, NON si modificano mai
-│   ├── clean/    ← dati puliti e ordinati (tabelle CSV)
-│   └── enriched/ ← testi elaborati dall'AI, formato JSONL per la ML
-├── pipeline/     ← script numerati: trasformano raw → clean → enriched
-├── ai/           ← triage AI dei testi ospiti (team Dati): guida + script
-├── backend/      ← API (FastAPI) + database PostgreSQL
-├── frontend/     ← interfaccia web: dashboard, ricerca, assistente
+├── data/         ← raw/clean/enriched: segnaposto vuoti (flusso storico, non implementato)
+├── pipeline/     ← ETL Prefect (flow.py): 6 DB sorgente → DW PostgreSQL; CSV in pipeline/data/
+├── ai/           ← sentiment analysis (Sentiment_v1) + tutorial triage (codice non nel repo)
+├── backend/      ← API (FastAPI) in sola lettura sul DW PostgreSQL
+├── frontend/     ← interfaccia web React: dashboard, reputazione, ricerca, inbox
 └── docs/         ← dizionario dei dati, architettura, istruzioni
 ```
 
-Il componente AI del team Dati (triage di recensioni ed email, mock oggi e
-Jev domani) è documentato passo passo in [`ai/README.md`](ai/README.md).
+Il componente di analisi del testo del team Dati è la **sentiment analysis**
+delle recensioni (`ai/Sentiment_v1/` + `pipeline/sentiment.py`), documentata in
+[`pipeline/README.md`](pipeline/README.md). [`ai/README.md`](ai/README.md) è un
+tutorial per costruire un triage di recensioni/email (mock → Jev): il codice di
+quel triage **non è nel repo**, è una guida didattica, non un componente attivo.
 
 ## Diagrammi (il progetto a colpo d'occhio)
 
@@ -40,6 +40,11 @@ Jev domani) è documentato passo passo in [`ai/README.md`](ai/README.md).
 - [Mini guida D2](docs/diagrams/README.md) — come modificare i diagrammi
 
 ## Come si lavora, passo per passo
+
+> **Stato attuale:** integrazione completata — frontend costruito, DW demo
+> caricato con dati veri (270 recensioni con sentiment), API e pipeline
+> funzionanti. Le settimane qui sotto descrivono il processo previsto, non lo
+> stato corrente.
 
 1. **Settimana 1–2:** tutti insieme decidono il contratto dati (`contract/CONTRATTO.md`).
    Il team Web intanto costruisce l'app usando i **dati finti** (mock) negli esempi.

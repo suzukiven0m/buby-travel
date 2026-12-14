@@ -305,6 +305,14 @@ SENTIMENT_DIR = os.path.abspath(os.getenv("SENTIMENT_DIR", os.path.join(BASE_DIR
 _FT = os.getenv("SENTIMENT_MODEL_FT", os.path.join("modelli", "sentiment_ft_v3"))
 SENTIMENT_MODEL_FT = Path(_FT) if os.path.isabs(_FT) else Path(BASE_DIR) / _FT
 SENTIMENTI = ["positivo", "neutro", "negativo"]
+# Servizio sentiment (servizio_sentiment.py): se c'è l'indirizzo, la pipeline chiede a lui e non
+# serve torch su questa macchina. Es. http://localhost:8003
+SENTIMENT_SERVICE_URL = os.getenv("SENTIMENT_SERVICE_URL", "").rstrip("/")
+SENTIMENT_SERVICE_KEY = os.getenv("SENTIMENT_SERVICE_KEY", "")   # vuota = servizio senza chiave
+SENTIMENT_SERVICE_TIMEOUT = int(os.getenv("SENTIMENT_SERVICE_TIMEOUT", "600"))
+# Risultati già calcolati (esporta_sentiment.py): si usano se mancano sia il servizio sia torch
+SENTIMENT_PRECALCOLATO = os.path.abspath(os.getenv(
+    "SENTIMENT_PRECALCOLATO", os.path.join(BASE_DIR, "data", "sentiment_precalcolato.json")))
 
 # Recensioni: piattaforme ammesse (i valori sconosciuti diventano "Altro", con flag)
 PIATTAFORME = ["Sito ufficiale", "StayHub", "TravelNest", "Google", "Tripadvisor",
