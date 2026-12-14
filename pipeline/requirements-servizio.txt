@@ -1,0 +1,5 @@
+# Servizio sentiment (servizio_sentiment.py): modello + API web.
+# Installazione: pip install -r requirements.txt -r requirements-servizio.txt
+-r requirements-sentiment.txt
+fastapi
+uvicorn

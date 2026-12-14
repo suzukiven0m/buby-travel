@@ -24,6 +24,7 @@ from config import (
     TABLES, TIPI_STRUTTURA, TIPOLOGIE_ALIASES, TRATTAMENTI, TRATTAMENTI_ALIASES, ZERO_FILL_COLUMNS,
     get_connection,
 )
+import fonte_sentiment as fs
 
 # psycopg2 non sa adattare i tipi numpy: li registriamo come numeri Python
 for _t in (np.int8, np.int16, np.int32, np.int64, np.float32, np.float64):
@@ -1279,8 +1280,8 @@ def analyze_sentiment(clean: dict):
         logger.info("Sentiment: nessuna recensione con testo da analizzare.")
     else:
         try:
-            import sentiment as sa   # importa torch/transformers solo qui
-            risultati = sa.analizza_recensioni(testi.tolist(), log=logger.info)
+            # servizio, modello locale o file precalcolato (vedi fonte_sentiment.py)
+            risultati, fonte = fs.ottieni_risultati(testi.tolist(), log=logger.info)
         except Exception as e:
             if SENTIMENT_ERROR_POLICY == "fail":
                 raise
@@ -1290,22 +1291,23 @@ def analyze_sentiment(clean: dict):
         else:
             res = r["testo"].map(lambda t: risultati.get(t) if isinstance(t, str) else None)
             ok = res.notna()
-            r.loc[ok, "sentiment"] = res[ok].map(lambda x: x["sentiment"])
-            r.loc[ok, "sentiment_confidenza"] = res[ok].map(lambda x: float(x["score"]))
-            r.loc[ok, "sentiment_metodo"] = res[ok].map(lambda x: x["metodo"])
-            r.loc[ok, "sentiment_frasi"] = res[ok].map(lambda x: x["sentiment_frasi"])
-            r.loc[ok, "sentiment_testo_intero"] = res[ok].map(lambda x: x["sentiment_testo"])
-            r.loc[ok, "sentiment_concordano"] = r.loc[ok, "sentiment"] == r.loc[ok, "sentiment_frasi"]
-            righe = [(idr, i, m["categoria"], m["sentiment"], m["score_categoria"], m.get("score_sentiment"),
-                      m["citazione"], bool(m.get("regola", False)))
-                     for idr, x in zip(r.loc[ok, "id_recensione"], res[ok])
-                     for i, m in enumerate(x["motivi"], 1)]
+            for c in SENTIMENT_COLUMNS:
+                r.loc[ok, c] = res[ok].map(lambda x, c=c: fs.campi_recensione(x)[c])
+            righe = [riga for idr, x in zip(r.loc[ok, "id_recensione"], res[ok])
+                     for riga in fs.righe_motivi(idr, x)]
             motivi = pd.DataFrame(righe, columns=TABLES["recensioni_motivi"][1])
 
             distrib = r.loc[ok, "sentiment"].value_counts().to_dict()
-            info.update(analizzate=int(ok.sum()), distribuzione=distrib, motivi=len(motivi),
+            info.update(fonte=fonte, analizzate=int(ok.sum()), distribuzione=distrib, motivi=len(motivi),
                         non_concordano=int((r["sentiment_concordano"] == False).sum()))  # noqa: E712
-            logger.info(f"Sentiment: {int(ok.sum())} recensioni analizzate {distrib}; {len(motivi)} motivi "
+            # stesso filtro di fonte_sentiment.ottieni_risultati: testi vuoti o di soli spazi non vanno analizzati
+            senza = int((r["testo"].fillna("").str.strip() != "").sum() - ok.sum())
+            if senza:
+                # succede col file precalcolato: le recensioni nuove non ci sono ancora
+                info.update(stato="parziale", errore=f"{senza} recensioni senza sentiment (fonte: {fonte})")
+                logger.warning(f"Sentiment: {info['errore']}. Le completa aggiorna_sentiment.py o il prossimo "
+                               f"run con il servizio/modello.")
+            logger.info(f"Sentiment ({fonte}): {int(ok.sum())} recensioni analizzate {distrib}; {len(motivi)} motivi "
                         f"in {motivi['categoria'].nunique() if len(motivi) else 0} categorie.")
             if info["non_concordano"]:
                 logger.warning(f"Sentiment: {info['non_concordano']} recensioni con sentiment complessivo diverso "
@@ -1315,6 +1317,8 @@ def analyze_sentiment(clean: dict):
                 logger.info("Sentiment per categoria:\n" + top.to_string())
 
     # se l'analisi non è stata fatta, il sentiment già salvato nel database resta com'è
+    # parziale: le recensioni nuove si salvano, quelle già nel database tengono il sentiment che hanno
+    # (es. quello scritto da aggiorna_sentiment.py, che il file precalcolato non conosce)
     info["preserve"] = {} if info["stato"] == "eseguita" else {"recensioni": SENTIMENT_COLUMNS}
     clean["recensioni"], clean["recensioni_motivi"] = r, motivi
     return clean, info
