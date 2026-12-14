@@ -66,11 +66,15 @@ def test_domanda_vs_sql(client, dw):
     assert abs(sum(m["quota_pct"] for m in j["mix_canale"]) - 100) < 0.1
 
 
-def test_reputazione_vuota(client, dw):
+def test_reputazione(client, dw):
     j = client.get("/api/kpi/reputazione").json()
     cur = dw.cursor()
     cur.execute("SELECT count(*), ROUND(AVG(voto_10), 2) FROM v_recensioni")
-    n, _voto = cur.fetchone()
-    assert j["riepilogo"]["num_recensioni"] == n == 0
-    assert j["riepilogo"]["voto_medio"] is None
-    assert j["fasce"] == j["per_piattaforma"] == j["per_struttura"] == j["serie"] == []
+    n, voto = cur.fetchone()
+    assert j["riepilogo"]["num_recensioni"] == n == 270
+    assert j["riepilogo"]["voto_medio"] == float(voto)
+    # i breakdown devono sommare al totale
+    assert sum(p["num_recensioni"] for p in j["per_struttura"]) == n
+    assert sum(p["num_recensioni"] for p in j["per_piattaforma"]) == n
+    assert sum(f["num_recensioni"] for f in j["fasce"]) == n
+    assert j["serie"]

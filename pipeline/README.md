@@ -152,6 +152,13 @@ Se un database sorgente ha la tabella `recensioni`, questa viene caricata e coll
 Colonne: `id_recensione, id_prenotazione, data_recensione, voto, piattaforma, titolo, testo`
 (accettati anche nomi alternativi come `rating`, `punteggio`, `commento`, `review_text`, `fonte`).
 
+Il CSV demo `data/recensioni.csv` è nel formato nuovo: 270 recensioni, ognuna collegata a una
+prenotazione reale. `rigenera_recensioni.py` lo rigenera dal vecchio formato (senza
+`id_prenotazione`): matching deterministico su struttura, mese di soggiorno e data recensione,
+con self-check (270/270, nessun testo o voto modificato). Solo stdlib, nessuna dipendenza.
+Lo script è one-shot: si ferma se il CSV è già nel formato nuovo. Per riconvertire, ripristina
+prima il vecchio CSV dalla storia git (`git show <commit-iniziale>:pipeline/data/recensioni.csv`).
+
 - **Voto in formato unico** `voto_10` (0-10, un decimale): `4/5` → 8.0, `8,5/10` → 8.5, `85%` → 8.5,
   `★★★★☆` → 8.0. Un numero senza scala viene interpretato (≤5 su 5, ≤10 su 10) e marcato con flag.
   Il valore originale resta in `voto_originale`.
@@ -194,22 +201,114 @@ cache diverge e i testi vengono rianalizzati.
   download): con `SENTIMENT_ERROR_POLICY=skip` (predefinito) i dati si caricano lo stesso,
   l'esecuzione risulta `PARTIAL` e il sentiment già salvato **non viene cancellato**. Con `fail` la
   pipeline si ferma. `SENTIMENT_ENABLED=0` disattiva il passo.
-- **Dipendenze facoltative**: `torch`, `transformers`, `accelerate`, `sentencepiece`, `protobuf` sono
-  commentati in `requirements.txt`. Senza di essi la pipeline carica le recensioni senza sentiment
-  (policy `skip`, esecuzione `PARTIAL`); installali per analizzare i testi.
+- **Dipendenze facoltative**: `torch`, `transformers`, `accelerate`, `sentencepiece`, `protobuf`
+  sono in `requirements-sentiment.txt` (commentati anche in `requirements.txt`). Senza di essi la
+  pipeline carica le recensioni senza sentiment (policy `skip`, esecuzione `PARTIAL`); installali
+  per analizzare i testi: `pip install -r requirements.txt -r requirements-sentiment.txt`.
 - **Tempi**: la prima volta i modelli vengono scaricati (qualche GB in tutto). Sulla CPU, 300 recensioni nuove
   richiedono circa un'ora; i rilanci successivi usano la cache.
 
 Il notebook resta utile per sperimentare e per il fine-tuning. Per far girare la pipeline non serve
 più `esegui_notebook.py`.
 
+## Provare il sentiment completo (macchina con più RAM)
+
+Il sentiment tiene in memoria 4 modelli fp32 (~4 GB): serve una macchina con **almeno 8 GB di RAM
+totali (≥6 GB liberi)**. La macchina demo può restare senza torch: le recensioni si caricano lo stesso (esecuzione
+`PARTIAL`, colonne sentiment NULL) e, se vuoi il sentiment anche lì, riporti il database già
+calcolato (passo 7, facoltativo).
+
+Prerequisiti: Python 3.12, Docker, internet (~3 GB di modelli da Hugging Face al primo run) e il
+modello addestrato `sentiment_ft_v3` dal Drive del team (mai su git).
+
+**1. Branch e dipendenze** — bash:
+
+```bash
+git fetch origin && git checkout feat/recensioni-nuovo-formato
+cd pipeline
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-sentiment.txt
+# senza GPU conviene la wheel CPU di torch (evita ~2,5 GB di CUDA):
+# pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+PowerShell:
+
+```powershell
+git fetch origin; git checkout feat/recensioni-nuovo-formato
+cd pipeline
+python -m venv .venv; .venv\Scripts\Activate.ps1
+pip install -r requirements.txt -r requirements-sentiment.txt
+```
+
+**2. PostgreSQL locale** (uguale in bash e PowerShell):
+
+```bash
+docker run -d --name buby-postgres -e POSTGRES_PASSWORD=buby -p 5432:5432 postgres:16
+docker exec buby-postgres createdb -U postgres buby_travel
+```
+
+**3. Modello addestrato** dal Drive, preservando le date dei file (l'impronta della cache usa i
+mtime): bash `cp -p`, PowerShell `Copy-Item` (mantiene la data di modifica).
+
+```bash
+mkdir -p modelli
+cp -p /percorso/Drive/sentiment_ft_v3 modelli/sentiment_ft_v3
+```
+
+In alternativa indica il percorso con la variabile `SENTIMENT_MODEL_FT`. Senza modello FT il
+sentiment complessivo viene da regole + nlptown (come nel notebook).
+
+**4. Database demo e pipeline** — bash:
+
+```bash
+export DATABASE_URL="postgresql://postgres:buby@localhost:5432/buby_travel"
+python crea_database_demo.py data   # atteso: "270 recensioni, 270 assegnate"
+python flow.py                      # atteso: SUCCESS, log "Modello addestrato per il sentiment complessivo"
+```
+
+PowerShell: `$env:DATABASE_URL="postgresql://postgres:buby@localhost:5432/buby_travel"` al posto
+di `export`. Tempi: ~1 h per 270 recensioni su CPU, meno su macchina capace; i rilanci usano la cache.
+
+**5. Verifica** (psql o client SQL):
+
+```sql
+SELECT count(*) AS recensioni, count(sentiment) AS con_sentiment, round(avg(voto_10), 2) AS voto_medio
+FROM buby_travel_dw.recensioni;                        -- atteso: 270, 270, ~7
+SELECT count(*) FROM buby_travel_dw.recensioni_motivi; -- atteso: > 0
+SELECT * FROM buby_travel_dw.v_sentiment_categorie ORDER BY struttura, citazioni DESC LIMIT 10;
+SELECT status, errors FROM buby_travel_dw.pipeline_runs ORDER BY ts DESC LIMIT 1;  -- SUCCESS
+```
+
+Poi `pytest` nel backend e pagina Reputazione nel frontend: sentiment e categorie popolati.
+
+**6. Problemi comuni**: OOM → chiudi altre applicazioni o usa una macchina con più RAM (non
+ridurre i modelli); niente internet → i modelli base non si scaricano, run `PARTIAL` dichiarato;
+errore API transformers → il pin è `transformers==5.23.0`, segnala al team prima di cambiarlo.
+
+**7. Ritorno facoltativo sulla macchina demo** (per mostrare il sentiment senza torch):
+
+```bash
+# sulla macchina capace:
+docker exec buby-postgres pg_dump -U postgres -Fc buby_travel > buby_travel.dump
+# condividi il dump sul Drive, poi sulla macchina demo (adatta utente al tuo DATABASE_URL):
+docker exec -i buby-postgres pg_restore -U buby -d buby_travel --clean --if-exists --no-owner --no-acl < buby_travel.dump
+```
+
+`--clean` sostituisce il DW locale (run incluse): accettabile per la demo. In alternativa condividi
+`modelli/sentiment_ft_v3` + `risultati_sentiment/` in uno zip che preservi le date: sulla macchina
+demo con torch installato i testi già analizzati non si rifanno. Senza date preservate la cache si
+ricalcola (mai risultati vecchi).
+
 ## Esito sui 6 database demo
 
-Lette 17.794 righe dalle 6 fonti, incluse le 6 copie delle tabelle condivise (le copie identiche
-unificate sono 405). Caricate 17.403 righe: 13.882 prenotazioni, 2.778 giorni di occupazione e
-591 righe di listino. In quarantena 6 giorni di occupazione con più camere occupate che
-disponibili; rimosse 26 prenotazioni duplicate identiche. Il risultato è identico a quello
-ottenuto dai file singoli.
+Lette 18.064 righe dalle 6 fonti, incluse le 6 copie delle tabelle condivise (le copie identiche
+unificate sono 405) e 270 recensioni. Caricate 17.673 righe: 13.882 prenotazioni, 2.778 giorni di
+occupazione, 591 righe di listino e 270 recensioni, tutte collegate a prenotazioni reali (4 flag
+non bloccanti `testo_molto_breve`). In quarantena 6 giorni di occupazione con più camere occupate
+che disponibili; rimosse 26 prenotazioni duplicate identiche. Il risultato è identico a quello
+ottenuto dai file singoli. Senza le dipendenze sentiment l'esecuzione è `PARTIAL` (sentiment
+saltato, colonne NULL): per il sentiment completo vedi il runbook qui sopra.
 
 ## Query utili
 

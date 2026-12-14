@@ -102,12 +102,12 @@ def test_prenotazione_dettaglio(client):
 
 
 def test_recensioni(client):
-    # Il DW demo non contiene recensioni: la lista deve comunque rispondere.
+    # DW demo: 270 recensioni, ognuna collegata a una prenotazione reale.
     r = client.get("/api/recensioni?page_size=5")
     assert r.status_code == 200
     j = r.json()
-    assert j["totale"] == 0
-    assert j["risultati"] == []
+    assert j["totale"] == 270
+    assert len(j["risultati"]) == 5
     assert client.get("/api/recensioni/INESISTENTE").status_code == 404
     assert client.get("/api/recensioni?voto_min=11").status_code == 422
 
@@ -117,7 +117,12 @@ def test_recensioni(client):
 
 def test_monitoraggio(client):
     runs = client.get("/api/monitoraggio/runs").json()
-    assert runs and runs[0]["status"] == "SUCCESS"
+    # SUCCESS con le dipendenze sentiment installate, PARTIAL sulla macchina demo senza torch.
+    assert runs and runs[0]["status"] in {"SUCCESS", "PARTIAL"}
+    assert runs[0]["sources_ok"] == 6
+    if runs[0]["status"] == "PARTIAL":
+        # PARTIAL è accettabile solo per il motivo dichiarato: sentiment saltato senza torch.
+        assert "sentiment" in (runs[0]["errors"] or "")
     assert client.get("/api/monitoraggio/runs?limit=0").status_code == 422
     scarti = client.get("/api/monitoraggio/scarti").json()
     assert scarti["totale"] == 6

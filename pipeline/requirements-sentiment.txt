@@ -1,0 +1,10 @@
+# Dipendenze FACOLTATIVE per la sentiment analysis (sentiment.py).
+# Senza questi la pipeline carica le recensioni senza sentiment (policy "skip", PARTIAL).
+# Installazione: pip install -r requirements.txt -r requirements-sentiment.txt
+# Su macchina senza GPU conviene la wheel CPU di torch (evita ~2,5 GB di CUDA):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+transformers==5.23.0
+accelerate
+sentencepiece
+protobuf

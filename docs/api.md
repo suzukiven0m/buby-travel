@@ -43,4 +43,5 @@ Note KPI:
 - **Domanda**: conteggi su tutte le prenotazioni, importi/notti sulle non cancellate;
   mix per canale/paese/trattamento con `quota_pct`.
 - **Reputazione**: voto medio `voto_10`, fasce da 2 punti, breakdown per piattaforma
-  e struttura, trend mensile. Nel DW demo le recensioni sono vuote (vedi contratto).
+  e struttura, trend mensile. Il DW demo contiene 270 recensioni; il sentiment è popolato solo
+  dopo un run con le dipendenze sentiment installate (runbook in `pipeline/README.md`).

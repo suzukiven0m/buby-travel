@@ -16,6 +16,10 @@ __pycache__/
 # Segreti (password del database, chiavi API): MAI su git
 .env
 
+# Sentiment: modello addestrato e cache dei risultati viaggiano sul Drive del team, non su git
+pipeline/modelli/
+pipeline/risultati_sentiment/
+
 # Frontend
 node_modules/
 dist/
