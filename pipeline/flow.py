@@ -47,7 +47,7 @@ def buby_travel_pipeline():
 
         # MONITORAGGIO: PARTIAL se qualche fonte non è stata letta o il sentiment è stato saltato
         errori = [f"{n}: {r['errore']}" for n, r in report.items() if r["stato"] != "OK"]
-        if sentiment_info["stato"] == "saltata":
+        if sentiment_info["stato"] in ("saltata", "parziale"):
             errori.append(f"sentiment: {sentiment_info['errore']}")
         inserted = sum(v["inserted"] for v in result.values() if isinstance(v, dict))
         updated = sum(v["updated"] for v in result.values() if isinstance(v, dict))
