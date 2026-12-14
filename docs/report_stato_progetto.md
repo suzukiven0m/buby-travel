@@ -1,7 +1,7 @@
 # Buby Travel — Stato del progetto: dove siamo e cosa manca
 
 **Data del report:** 14 dicembre 2026 · **Revisione:** deep dive su tutto il repository (base originale `master` @ `8aeb77a`, PR #11)
-**Aggiornamento:** 14 dicembre — PR #14 (recensioni sbloccate, 270 nel DW; **merged in `master` @ `c89482b`**) + PR #15 (`feat/sentiment-servizio`, merge `4e63ca9`, **sul branch `feat/recensioni-nuovo-formato`, non ancora in `master`**): sentiment **SUCCESS senza torch** via file precalcolato (`pipeline/data/sentiment_precalcolato.json`, 270/270 recensioni, 1189 motivi). Documentazione risanificata (frontend costruito, flusso dati reale, `ai/README.md` presente). Le attività completate sono barrate (~~testo~~); lo stato pre-PR #14/#15 resta nelle Appendici B/C/D come storia.
+**Aggiornamento:** 14 dicembre — PR #14 (recensioni sbloccate, 270 nel DW; **merged in `master` @ `c89482b`**) + PR #15 (`feat/sentiment-servizio`, merge `4e63ca9`, **sul branch `feat/recensioni-nuovo-formato`, non ancora in `master`**): sentiment **SUCCESS senza torch** via file precalcolato (`pipeline/data/sentiment_precalcolato.json`, 270/270 recensioni, 1189 motivi). Documentazione risanificata (frontend costruito, flusso dati reale, `ai/README.md` presente). **Aggiornamento B4 (14 dic, pomeriggio):** codice del triage ora presente in `ai/` (`classifica.py`, `urgenza.py`, `schema.sql`, `genera_testi_demo.py`, kit Space `deploy_space.py`+`space/`) e riproducibile; sentiment esposto dall'API (`Recensione` + endpoint `/api/recensioni/sentiment-categorie`) e mostrato in Reputazione (badge + grafico per categoria); nuovo endpoint read-only `/api/guest-requests` per l'Inbox. **Batch offline eseguito (precalcolato):** le 270 recensioni sono ri-classificate col sentiment reale (`fonte='precalcolato'`, `classificatore='sentiment-reale'`); le 30 email restano mock finché non gira il batch via Space (deploy a cura del team Dati). Le attività completate sono barrate (~~testo~~); lo stato pre-PR #14/#15 resta nelle Appendici B/C/D come storia.
 **Metodo:** lettura del codice + verifica live (database avviato, pipeline eseguita, test backend e frontend lanciati, API interrogate). Ogni affermazione tecnica è verificata; i comandi e gli output reali sono in [Appendice C](#appendice-c--verifiche-eseguite-14-dicembre-mattino--stato-pre-pr-14).
 **Prossime scadenze:** presentazione finale **ven 18 dic** (4 giorni), congelamento contratto **mer 30 dic**.
 
@@ -9,16 +9,16 @@
 
 ## 1. Sintesi esecutiva
 
-Il progetto è **più avanti di quanto sembri**: la pipeline dati funziona ed è robusta, le API sono complete e testate, il frontend è costruito e mostra dati veri. Con la PR #14 il blocco delle recensioni è risolto: **l'obiettivo 1 (soddisfazione ospiti) si dimostra con dati reali**. Il sentiment è popolato (270/270) via file precalcolato, senza torch. Restano il triage non riproducibile, i componenti mock (auth/Inbox) e l'obiettivo 2 (previsione):
+Il progetto è **più avanti di quanto sembri**: la pipeline dati funziona ed è robusta, le API sono complete e testate, il frontend è costruito e mostra dati veri. Con la PR #14 il blocco delle recensioni è risolto: **l'obiettivo 1 (soddisfazione ospiti) si dimostra con dati reali**. Il sentiment è popolato (270/270) via file precalcolato, senza torch. Il codice del triage è ora riproducibile (batch col sentiment reale ancora da eseguire); restano i componenti mock (auth) e l'obiettivo 2 (previsione):
 
 | Componente | Stato | In una riga |
 |---|---|---|
 | Pipeline ETL (team Dati) | 🟢 funziona | Estrae 18.064 righe da 6 fonti (incluse 270 recensioni), scarta 6 righe incoerenti; run SUCCESS: sentiment dal precalcolato senza torch (PR #15) |
 | Dati recensioni | 🟢 sbloccati (PR #14) | CSV rigenerato: **270 recensioni** nel DW, tutte collegate a prenotazioni reali; voto medio 7.62 |
-| Backend API (team Web) | 🟢 completo | 19 endpoint read-only, SQL sicuro, 15 test verdi |
-| Frontend (team Web) | 🟡 quattro pagine | Dashboard, Ricerca, Reputazione su dati reali ✅ (270 recensioni + sentiment); Inbox e login sono **demo simulate** |
+| Backend API (team Web) | 🟢 completo | 21 endpoint read-only (incl. sentiment-categorie e guest-requests), SQL sicuro, 18 test verdi |
+| Frontend (team Web) | 🟡 quattro pagine | Dashboard, Ricerca, Reputazione su dati reali ✅ (270 recensioni + sentiment esposto); Inbox su endpoint read-only reale (dati triage ancora mock finché non gira il batch); login **demo simulato** |
 | Sentiment analysis (team Dati) | 🟢 popolato (PR #15) | 270/270 recensioni con sentiment via file precalcolato (senza torch), 1189 motivi; ricalcolo col modello FT v3 opzionale, runbook `pipeline/README.md` (≥8 GB RAM) |
-| Triage AI email/recensioni (team Dati) | 🔴 codice assente dal repo | Ha girato da qualche parte (300 righe classificate nel DB), ma il codice non è mai stato committato: **non riproducibile** |
+| Triage AI email/recensioni (team Dati) | 🟡 codice presente, batch reale pendente | Codice ora in `ai/` (riproducibile, sentiment reale via `fonte_sentiment`); batch offline già eseguito: 270 recensioni reali (precalcolato); 30 email ancora mock (richiedono lo Space) |
 | Previsione domanda / pricing | 🔴 assente | Obiettivo 2 del cliente: nessun componente predittivo, solo KPI descrittivi |
 | Contratto + documentazione | 🟡 incompleti | Contratto allineato ma ancora BOZZA; dizionario dati scheletro (tabelle reali, mancano colonne/tipi); doc risanificate |
 
@@ -26,9 +26,9 @@ Il progetto è **più avanti di quanto sembri**: la pipeline dati funziona ed è
 
 1. ~~**Rigenerare `pipeline/data/recensioni.csv` nel formato nuovo** (con `id_prenotazione`). Oggi il setup demo fallisce con questo file presente; senza, si carica tutto ma la reputazione resta vuota.~~ ✅ **Fatto (PR #14)**: `pipeline/rigenera_recensioni.py` ha convertito il CSV — 270/270 recensioni collegate a prenotazioni reali, setup e pipeline OK, reputazione popolata (voto medio 7.62). L'obiettivo 1 si dimostra con dati veri.
 2. ~~**Sentiment: esecuzione su macchina capace**~~ ✅ **Popolato (PR #15)**: il file precalcolato `pipeline/data/sentiment_precalcolato.json` (su git, ~330 KB) alimenta il sentiment senza torch → run `SUCCESS`, 270/270 recensioni con sentiment, 1189 motivi (184 positivi / 66 negativi / 20 neutri). Il ricalcolo col modello FT v3 resta **opzionale** per il collega (runbook `pipeline/README.md`, macchina ≥8 GB RAM); il servizio live (`SENTIMENT_SERVICE_URL`) è l'alternativa per testi nuovi.
-3. **Recuperare il codice del triage AI** (`ai/classifica.py`, `ai/jev_client.py`): `ai/README.md` è presente (tutorial, con banner che dichiara il codice non committato), ma il codice non è mai stato committato. Nel DB ci sono 300 testi già classificati che nessuno oggi può rigenerare.
+3. ~~**Recuperare il codice del triage AI**~~ 🟡 **Codice ora presente** (`ai/classifica.py`, `ai/urgenza.py`, `ai/schema.sql`, `ai/genera_testi_demo.py`, `ai/jev_client.py`): riproducibile da un clone, classifica col sentiment reale della pipeline. **Batch offline eseguito:** `classifica.py` ha ri-classificato le 270 recensioni dal precalcolato (sentiment reale). **Manca il batch via Space per le 30 email** (deploy a cura del team Dati): finché non gira, restano mock.
 
-> **Nota onesta per la demo del 18:** login e Inbox sono simulati e dichiarati come tali nell'interfaccia ("Auth demo"). Con 4 giorni non è realistico renderli veri *insieme* a previsioni e dizionario. I dati recensioni sono sbloccati (punto 1 ✅): l'obiettivo 1 si dimostra con dati veri; il sentiment è già popolato via precalcolato (punto 2 ✅). Resta il triage (punto 3): l'assistente si presenta come demo mock con integrazione pianificata — oppure con un endpoint minimo di sola lettura sui 300 testi già classificati (quick win, vedi §5).
+> **Nota onesta per la demo del 18:** il login è simulato e dichiarato come tale nell'interfaccia ("Auth demo"); l'Inbox ha ora un endpoint read-only reale (dati triage ancora mock). Con 4 giorni non è realistico renderli veri *insieme* a previsioni e dizionario. I dati recensioni sono sbloccati (punto 1 ✅): l'obiettivo 1 si dimostra con dati veri; il sentiment è già popolato via precalcolato (punto 2 ✅). Il triage (punto 3) ha ora codice riproducibile e l'endpoint read-only nell'Inbox (quick win fatto, vedi §5): mostra le 30 email del tutorial finché non gira il batch col sentiment reale (Space per le email, deploy team Dati).
 
 ---
 
@@ -63,26 +63,26 @@ La pipeline (`pipeline/flow.py`, orchestrata con Prefect) fa esattamente quello 
 
 ### 3.2 Backend API — 🟢 completo e ben fatto
 
-19 endpoint di sola lettura (anagrafiche, prenotazioni, recensioni, 3 gruppi KPI, monitoraggio pipeline). Scelte tecniche giuste: SQL sempre parametrizzato, identificatori solo via whitelist, connessioni in pool **read-only imposte dal server** con timeout 15 s, modelli Pydantic su ogni risposta, CORS limitato alle origini di sviluppo. I KPI sono calcolati correttamente (tasso ponderato, ADR e RevPAR da somme, non medie di medie) — confrontati oggi con query SQL di controllo: occupazione giu–ago 2025 = 66,28%, ADR 166,05 €, RevPAR 110,06 €. **15 test pytest, tutti verdi.**
+21 endpoint di sola lettura (anagrafiche, prenotazioni, recensioni + sentiment-categorie, 3 gruppi KPI, monitoraggio pipeline, guest-requests). Scelte tecniche giuste: SQL sempre parametrizzato, identificatori solo via whitelist, connessioni in pool **read-only imposte dal server** con timeout 15 s, modelli Pydantic su ogni risposta, CORS limitato alle origini di sviluppo. I KPI sono calcolati correttamente (tasso ponderato, ADR e RevPAR da somme, non medie di medie) — confrontati oggi con query SQL di controllo: occupazione giu–ago 2025 = 66,28%, ADR 166,05 €, RevPAR 110,06 €. **18 test pytest, tutti verdi.**
 
-Cosa non c'è (e il README lo dichiara): autenticazione e assistente AI. Oggi `/api/auth/login` e `/api/guest-requests` rispondono **404** (verificato).
+Cosa non c'è (e il README lo dichiara): autenticazione reale. Oggi `/api/auth/login` risponde **404** (verificato). `/api/guest-requests` ora esiste: endpoint read-only sulla tabella `buby_travel_ai.testi_classificati` (200, 30 richieste; 404 se lo schema AI non c'è → fallback demo etichettato). Le bozze AI non sono generate (sola lettura).
 
 ### 3.3 Frontend — 🟡 costruito e funzionante, metà su dati veri
 
-React 19 + TypeScript + Tailwind, 4 pagine (Dashboard, Ricerca, Reputazione, Inbox), routing negli URL, filtri condivisi per struttura/area, code splitting per pagina, 26 test vitest verdi, build pulita.
+React 19 + TypeScript + Tailwind, 4 pagine (Dashboard, Ricerca, Reputazione, Inbox), routing negli URL, filtri condivisi per struttura/area, code splitting per pagina, 28 test vitest verdi, build pulita.
 
 - **Dashboard e Ricerca: dati veri.** KPI, trend, mix canali, confronto lago/montagna arrivano dalle API e dal DW demo. ✅
-- **Reputazione: dati veri ✅ (PR #14/#15).** 270 recensioni, voto medio 7.62, breakdown per struttura/piattaforma/fasce di voto; sentiment popolato (270/270) via precalcolato. Nota: l'API espone voto e testo, le colonne sentiment nel DW non sono ancora nei modelli di risposta.
-- **Inbox (assistente HITL): simulata.** Le 6 richieste ospiti sono fittizie (`DEMO_GUEST_REQUESTS`), le modifiche vivono in memoria nel browser, il ruolo `property_manager` è rispettato ma solo lato client. Il fallback è etichettato (`isDemoFallback`).
+- **Reputazione: dati veri ✅ (PR #14/#15 + B4).** 270 recensioni, voto medio 7.62, breakdown per struttura/piattaforma/fasce di voto; sentiment popolato (270/270) via precalcolato. **Ora l'API espone il sentiment** (campi `sentiment_*` nel modello `Recensione`) + endpoint `/api/recensioni/sentiment-categorie`; la pagina mostra un badge sentiment per recensione e un grafico stacked per categoria.
+- **Inbox (assistente HITL): endpoint reale read-only (B4), dati triage ancora mock.** `/api/guest-requests` legge `buby_travel_ai.testi_classificati` (tipo='richiesta'): oggi restituisce le 30 email del tutorial (classificate mock) finché non gira il batch reale. Le modifiche vivono in memoria nel browser, il ruolo `property_manager` è rispettato ma solo lato client. Se lo schema AI manca (404) il fallback demo è etichettato (`isDemoFallback`).
 - **Login: demo.** Prova l'endpoint reale, riceve 404, ripiega su un token demo con 3 account predefiniti (password `demo`); nell'interfaccia compare il badge "Auth demo". C'è anche un fallback offline.
 
 In sintesi: la parte "vetrina sui dati" è pronta per la demo; la parte "assistente + auth" è un prototipo onesto ma non integrato.
 
-### 3.4 Componenti AI — 🟢 sentiment popolato (precalcolato, PR #15); 🔴 triage non riproducibile
+### 3.4 Componenti AI — 🟢 sentiment popolato (precalcolato, PR #15); 🟡 triage: codice presente, batch reale pendente
 
 **Sentiment (`pipeline/sentiment.py`, 565 righe):** logica del notebook portata in pipeline senza stravolgerla. 3 modelli Hugging Face (XLM-R per il sentiment, nlptown per testi >175 caratteri, mDeBERTa zero-shot per 12 categorie), più il modello fine-tuned v3 quando disponibile (89% vs 79% della v2 sul gruppo etichettato a mano). Cache con impronta condivisa col notebook: si paga una volta sola. **Aggiornamento PR #15:** senza torch la pipeline usa il file precalcolato `pipeline/data/sentiment_precalcolato.json` (su git, ~330 KB) → run `SUCCESS` con 270/270 recensioni e 1189 motivi (184 positivi / 66 negativi / 20 neutri). Priorità delle fonti: servizio live (`SENTIMENT_SERVICE_URL`) → modello locale (torch) → precalcolato. Il ricalcolo col modello FT v3 (dipendenze in `pipeline/requirements-sentiment.txt`, modello in `ai/Sentiment_v1/modelli/`) resta opzionale: il runbook `pipeline/README.md` guida il collega su macchina ≥8 GB RAM. `PARTIAL` solo se il precalcolato manca/è corto con policy `skip` (il sentiment già salvato non viene cancellato).
 
-**Triage (`ai/README.md`, 1086 righe):** il README descrive un classificatore di email/recensioni (mock oggi, Jev domani) con tabella `buby_travel_ai.testi_classificati`. **Il codice (`ai/classifica.py`, `ai/jev_client.py`) non è mai stato committato.** Nel database però la tabella esiste con **300 righe** (270 recensioni + 30 email): qualcuno l'ha fatto girare in locale. Oggi quel risultato non è riproducibile da chi clona il repo. `ai/README.md` è presente sul branch (con un banner che dichiara il codice non committato e rimanda al componente sentiment reale); resta da committare il codice del triage o documentare il descope.
+**Triage (`ai/README.md` + codice in `ai/`):** il classificatore di email/recensioni è ora **implementato e riproducibile**: `ai/classifica.py` (orchestratore), `ai/urgenza.py` (regole keyword 0–2), `ai/jev_client.py` (stub Jev), `ai/schema.sql` (schema `buby_travel_ai` idempotente, colonna `fonte`), `ai/genera_testi_demo.py` (30 email fittizie). Usa il **sentiment reale** della pipeline (`pipeline/fonte_sentiment.py`: servizio live → torch → precalcolato), non il mock keyword. **Batch offline eseguito (precalcolato):** `classifica.py` ha ri-classificato le **270 recensioni** col sentiment reale (`fonte='precalcolato'`); le **30 email restano mock** finché non gira il batch via Space (kit `ai/deploy_space.py` + `ai/space/`, deploy a cura del team Dati). Il banner di `ai/README.md` è aggiornato (codice presente).
 
 ### 3.5 Contratto e documentazione — 🟡 buoni ma incompleti
 
@@ -90,7 +90,7 @@ In sintesi: la parte "vetrina sui dati" è pronta per la demo; la parte "assiste
 - `docs/api.md` e `contract/CONTRATTO.md`: aggiornati (PR #14/#15) — 270 recensioni nel DW demo con sentiment, run SUCCESS via precalcolato senza torch.
 - `docs/architettura.md`, `README.md` root, `docs/repo.md`, diagrammi D2: **risanificati** — frontend costruito (React 19, 4 pagine), flusso dati reale (CSV → 6 DB Postgres → DW), cartelle `data/raw|clean|enriched` dichiarate come segnaposto vuoti.
 - `docs/dizionario_dati.md`: allineato alle tabelle reali del DW (non più nomi inventati), ma ancora **scheletro**: mancano colonne, tipi e chiavi per tabella (B8).
-- `ai/README.md`: presente, con banner che dichiara il codice triage non committato e rimanda al sentiment reale (`ai/Sentiment_v1/`).
+- `ai/README.md`: banner aggiornato — codice del triage ora presente e riproducibile (sentiment reale via `fonte_sentiment`); batch reale pendente (Space per le 30 email).
 - Niente CI: i test esistono ma si lanciano a mano.
 
 ### 3.6 Checklist rispetto ai requisiti minimi del corso
@@ -99,9 +99,9 @@ In sintesi: la parte "vetrina sui dati" è pronta per la demo; la parte "assiste
 |---|---|
 | Dati puliti e documentati secondo contratto | 🟡 puliti sì (verificato), documentati in parte (dizionario scheletro su tabelle reali, contratto BOZZA) |
 | ≥1 componente di analisi (KPI) | 🟢 occupazione + domanda + reputazione su dati veri (270 recensioni, PR #14) |
-| ≥1 componente di elaborazione testi | 🟢 sentiment popolato (270/270, precalcolato PR #15); triage con codice assente |
-| Web app funzionante su dati veri | 🟡 dashboard/ricerca/reputazione sì; inbox/auth mock |
-| Documentazione e demo | 🟢 doc risanificate; demo fattibile (dati + sentiment reali); restano triage e auth/Inbox mock |
+| ≥1 componente di elaborazione testi | 🟢 sentiment popolato (270/270, precalcolato PR #15) ed esposto dall'API; triage con codice presente (batch reale pendente) |
+| Web app funzionante su dati veri | 🟡 dashboard/ricerca/reputazione sì; inbox su endpoint read-only (dati triage mock); auth mock |
+| Documentazione e demo | 🟢 doc risanificate; demo fattibile (dati + sentiment reali, Inbox su endpoint read-only); restano batch triage reale e auth mock |
 
 ---
 
@@ -114,13 +114,13 @@ In sintesi: la parte "vetrina sui dati" è pronta per la demo; la parte "assiste
 | ~~B1~~ | ~~`recensioni.csv` nel formato nuovo con `id_prenotazione` (il setup demo oggi fallisce)~~ ✅ **Fatto (PR #14)**: `rigenera_recensioni.py`, 270/270 abbinate | `pipeline/data/recensioni.csv` | DA |
 | ~~B2~~ | ~~Recensioni nel DW (0 righe, reputazione vuota)~~ ✅ **Fatto (PR #14)**: 270 righe, voto medio 7.62, reputazione popolata | `buby_travel_dw.recensioni` | DA |
 | ~~B3~~ ✅ | ~~Ambiente sentiment~~ → **Fatto (PR #15)**: precalcolato su git → run SUCCESS, 270/270 con sentiment, 1189 motivi. Ricalcolo col modello FT v3 opzionale (runbook `pipeline/README.md`, ≥8 GB RAM) | `pipeline/data/sentiment_precalcolato.json` | DA |
-| B4 | Codice triage AI nel repo (300 righe nel DB non riproducibili); `ai/README.md` già presente | `ai/` (codice mai committato) | DA |
+| B4 🟡 | Codice triage AI ora presente e riproducibile (`ai/classifica.py`, `urgenza.py`, `schema.sql`, `genera_testi_demo.py`, kit Space). Batch offline eseguito (270 recensioni reali, precalcolato); **manca il batch via Space per le 30 email** (deploy team Dati), ancora mock | `ai/` | DA |
 
 ### 🟠 Importanti (da decidere/pianificare, non tutti fattibili entro il 18)
 
 | # | Cosa | Dove | Chi |
 |---|---|---|---|
-| B5 | Assistente/Inbox reale: endpoint `/api/guest-requests` + bozze AI (obiettivo 3) | `frontend/src/api/client.ts:583-644`, backend | WSA+DA |
+| B5 🟡 | Inbox: endpoint read-only `/api/guest-requests` **fatto** (legge il triage, fallback demo etichettato). Restano le **bozze AI** (obiettivo 3) e il batch reale del triage | `backend/app/routers/guest_requests.py`, `frontend/src/api/client.ts` | WSA+DA |
 | B6 | Auth vera: `/api/auth/login` + ruoli lato server (oggi decorativi, API aperta) | `frontend/src/api/client.ts:126-146`, backend | WSA |
 | B7 | Previsione domanda/pricing (obiettivo 2): nessun componente predittivo | — | DA |
 | B8 | Dizionario dati completo: tabelle reali già elencate, mancano colonne/tipi/chiavi (regola del contratto non spuntata) | `docs/dizionario_dati.md` | DA |
@@ -141,12 +141,12 @@ In sintesi: la parte "vetrina sui dati" è pronta per la demo; la parte "assiste
 ## 5. Roadmap consigliata (14 → 18 dic, poi verso il 30)
 
 **Giorno 1 (14–15 dic) — sbloccare i dati.**
-- DA: ~~rigenerare `recensioni.csv` con `id_prenotazione`, date ISO, nomi struttura normalizzati~~ ✅ fatto (PR #14): 270/270 abbinate, varianti di nome risolte con mappa esplicita nello script. `ai/README.md` è presente; resta committare il codice del triage — oppure documentare il descope.
+- DA: ~~rigenerare `recensioni.csv` con `id_prenotazione`, date ISO, nomi struttura normalizzati~~ ✅ fatto (PR #14): 270/270 abbinate, varianti di nome risolte con mappa esplicita nello script. `ai/README.md` è presente; il codice del triage è ora in `ai/` (riproducibile); resta il batch reale (Space per le 30 email, deploy team Dati).
 - WSA: ~~correggere le doc obsolete (B9)~~ ✅ fatto (sanitize): allineate alla realtà verificata.
 
 **Giorno 2 (15–16 dic) — far girare l'AI.**
 - DA: ~~sentiment~~ ✅ popolato via precalcolato (PR #15): run SUCCESS, 270/270, 1189 motivi. **Opzionale:** il collega ricalcola col modello FT v3 (runbook `pipeline/README.md`, macchina ≥8 GB RAM, ~1 h CPU) o usa il servizio live per testi nuovi; ritorno opzionale del DW (`pg_dump`/`pg_restore`).
-- WSA+DA: decidere lo scope assistente per la demo. **Opzione A (onesta, costo zero):** tenere il mock etichettato. **Opzione B (quick win):** endpoint read-only minimo su `buby_travel_ai.testi_classificati` (le 300 righe esistono già) per mostrare output AI veri nell'Inbox — resta il problema di riproducibilità B4.
+- WSA+DA: ~~decidere lo scope assistente per la demo~~ ✅ **Opzione B fatta (B4):** endpoint read-only `/api/guest-requests` su `buby_travel_ai.testi_classificati`; l'Inbox mostra il triage (oggi le 30 email mock del tutorial, finché non gira il batch reale). Il codice è riproducibile; resta il batch col sentiment reale (Space). Le bozze AI restano fuori scope (sola lettura).
 
 **Giorno 3 (17 dic) — prova generale.**
 - `./dev.sh` end-to-end, verifica KPI incrociata, scaletta demo che mostri: dati reali → sentiment → monitoraggio pipeline. Prima stesura del dizionario dati dalle tabelle reali.
@@ -155,7 +155,7 @@ In sintesi: la parte "vetrina sui dati" è pronta per la demo; la parte "assiste
 
 **Dopo la demo, verso il 30 dic:** auth vera (B6), previsione domanda almeno come baseline stagionalità+lead time o descope esplicito concordato (B7), CI (B10), dizionario completo (B8), **freeze del contratto** (B11 — consigliato congelare *prima* della demo se possibile, per stabilità).
 
-> Capacità realistica: 4 giorni non bastano per auth + previsioni + assistente vero. B1–B2 (PR #14) e B3 (sentiment via precalcolato, PR #15) sono fatti: l'obiettivo 1 è su dati reali con sentiment. B4 (triage) resta il pezzo mancante dell'obiettivo 3; B7 (previsione) è l'obiettivo 2 assente.
+> Capacità realistica: 4 giorni non bastano per auth + previsioni + assistente vero. B1–B2 (PR #14) e B3 (sentiment via precalcolato, PR #15) sono fatti: l'obiettivo 1 è su dati reali con sentiment. B4 (triage): codice presente e riproducibile, manca il batch reale (Space per le 30 email); B7 (previsione) è l'obiettivo 2 assente.
 
 ---
 

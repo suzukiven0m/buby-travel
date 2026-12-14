@@ -2,6 +2,11 @@
 # Ognuno se li procura dal canale concordato col team.
 data/raw/*
 !data/raw/.gitkeep
+# Artefatti generati (clean/enriched): non vanno su git, si rigenerano con la pipeline/triage.
+data/clean/*
+!data/clean/.gitkeep
+data/enriched/*
+!data/enriched/.gitkeep
 
 # Python
 __pycache__/

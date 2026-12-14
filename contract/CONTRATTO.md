@@ -22,7 +22,7 @@ estrae dai 6 DB sorgente, pulisce e carica qui. Il backend legge in sola lettura
 | `listino` | Tariffe per struttura/tipologia/stagione | `id_struttura`, `tipologia`, `stagione`, `prezzo_notte_eur`, `data_inizio`, `data_fine` |
 | `prenotazioni` | ~13.882 righe demo | `id_prenotazione` (es. `S01-BT25-00001`), `id_struttura`, `tipologia`, `check_in`, `check_out`, `notti`, `canale`, `stato` (confermata/cancellata/no-show), `importo_totale_eur`, `prezzo_medio_notte_eur`, `lead_time_giorni`, `codice_paese`, flag outlier e `dq_flags` |
 | `occupazione_giornaliera` | ~2.778 righe demo | PK (`id_struttura`, `data`), `camere_disponibili`, `camere_occupate`, `ricavo_camere_eur`, `tasso_occupazione_pct`, `adr_eur`, `arrivi`, `partenze`, `ospiti_presenti` |
-| `recensioni` | Voti e testi (FK `id_prenotazione`) | `voto_10` (0–10, anche null), `voto_originale`, `piattaforma`, `titolo`, `testo`, `data_recensione` |
+| `recensioni` | Voti e testi (FK `id_prenotazione`) | `voto_10` (0–10, anche null), `voto_originale`, `piattaforma`, `titolo`, `testo`, `data_recensione`, `sentiment`, `sentiment_confidenza`, `sentiment_metodo`, `sentiment_frasi`, `sentiment_testo_intero`, `sentiment_concordano` (questi ultimi nullable: NULL se testo assente o analisi saltata) |
 | `v_recensioni` (vista) | Recensioni + soggiorno/struttura già joinati | colonne di `recensioni` + `id_struttura`, `struttura`, `tipologia`, `check_in`, `check_out`, `canale` |
 | `scarti`, `pipeline_logs`, `pipeline_runs` | Qualità e monitoraggio ETL | `motivo`, `raw_record`, `status`, contatori record |
 | `v_riepilogo_fonti` (vista) | Prenotazioni per fonte/struttura | `fonte`, `id_struttura`, `prenotazioni`, `prenotazioni_con_flag` |
@@ -71,8 +71,9 @@ errori: 404 (non trovato), 422 (parametri non validi). Esempi reali in `esempi/`
 |----------|-----------|----------|
 | `GET /api/prenotazioni` | `struttura_id`, `dal`, `al` (su `check_in`), `stato`, `canale`, `tipologia`, `page`, `page_size` | pagina di prenotazioni → `esempi/prenotazioni.json` |
 | `GET /api/prenotazioni/{id_prenotazione}` | — | dettaglio + `recensioni` collegate |
-| `GET /api/recensioni` | `struttura_id`, `dal`, `al` (su `data_recensione`), `piattaforma`, `voto_min`, `voto_max`, `page`, `page_size` | pagina da `v_recensioni` → `esempi/recensioni.json` |
-| `GET /api/recensioni/{id_recensione}` | — | dettaglio recensione |
+| `GET /api/recensioni` | `struttura_id`, `dal`, `al` (su `data_recensione`), `piattaforma`, `voto_min`, `voto_max`, `page`, `page_size` | pagina da `v_recensioni` (include i campi `sentiment_*`) → `esempi/recensioni.json` |
+| `GET /api/recensioni/sentiment-categorie` | `struttura_id` | breakdown per struttura/categoria da `v_sentiment_categorie`: `citazioni`, `positive`, `neutre`, `negative`, `pct_positive` → `esempi/sentiment_categorie.json` |
+| `GET /api/recensioni/{id_recensione}` | — | dettaglio recensione (include i campi `sentiment_*`) |
 
 ### KPI (aggregazioni ponderate)
 

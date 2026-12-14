@@ -105,6 +105,10 @@ export default function Inbox({
 
   const list = strutture.length ? strutture : CANONICAL_STRUTTURE;
   const isPropertyManager = session.role === "property_manager";
+  // Provenienza onesta: richieste presenti ma classificate dal mock del tutorial
+  // (finché non gira il batch col sentiment reale). Distinto dal fallback demo (404).
+  const isMockTriage =
+    !isDemoFallback && items.some((i) => i.classificatore && i.classificatore !== "sentiment-reale");
 
   useEffect(() => {
     let active = true;
@@ -194,13 +198,31 @@ export default function Inbox({
           <div className="flex items-center gap-2">
             <IconSparkles size={15} className="text-amber-700" />
             <span>
-              <strong>Modalità dimostrativa sulle 6 strutture (S01–S06):</strong> il backend non
-              espone ancora <code className="font-mono">/api/guest-requests</code> (modulo AI/Inbox
-              del collega in arrivo).
+              <strong>Modalità dimostrativa sulle 6 strutture (S01–S06):</strong> il triage AI non è
+              ancora stato eseguito (schema/tabella assenti): l'endpoint{" "}
+              <code className="font-mono">/api/guest-requests</code> risponde 404 finché non gira{" "}
+              <code className="font-mono">ai/classifica.py</code>.
             </span>
           </div>
           <span className="rounded-full bg-amber-200/70 px-2.5 py-0.5 text-[10px] font-bold">
             HITL Ready
+          </span>
+        </div>
+      )}
+
+      {isMockTriage && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950">
+          <div className="flex items-center gap-2">
+            <IconSparkles size={15} className="text-amber-700" />
+            <span>
+              <strong>Classificazione dimostrativa:</strong> queste richieste sono le email demo del
+              tutorial, classificate dal mock keyword. Il sentiment reale arriva col batch via Space
+              (<code className="font-mono">ai/classifica.py</code>): finché non gira, la classificazione
+              è dimostrativa.
+            </span>
+          </div>
+          <span className="rounded-full bg-amber-200/70 px-2.5 py-0.5 text-[10px] font-bold">
+            mock
           </span>
         </div>
       )}

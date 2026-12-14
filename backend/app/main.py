@@ -2,7 +2,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .db import Conn, query
-from .routers import anagrafiche, kpi, monitoraggio, prenotazioni, recensioni
+from .routers import (
+    anagrafiche,
+    guest_requests,
+    kpi,
+    monitoraggio,
+    prenotazioni,
+    recensioni,
+)
 
 app = FastAPI(
     title="Buby Travel API",
@@ -23,6 +30,7 @@ app.include_router(prenotazioni.router)
 app.include_router(recensioni.router)
 app.include_router(kpi.router)
 app.include_router(monitoraggio.router)
+app.include_router(guest_requests.router)
 
 
 @app.get("/api/health", tags=["health"])

@@ -1,15 +1,26 @@
 # Triage AI dei testi ospiti (team DA)
 
-> **Stato nel repo:** questo è un **tutorial didattico** per costruire un triage
-> di recensioni/email (classificatore mock → Jev). Il codice che descrive
-> (`ai/classifica.py`, `ai/jev_client.py`, `ai/schema.sql`, `ai/genera_testi_demo.py`,
-> `ai/requirements.txt`, `ai/.env.example`) **non è committato nel repo**: va creato
-> seguendo la guida. Lo schema `buby_travel_ai` e la tabella `testi_classificati`
-> esistono nel DW locale come residuo di un'esecuzione passata, ma senza il codice
-> non sono riproducibili da un clone.
+> **Stato nel repo (aggiornato):** il codice del triage descritto da questo
+> tutorial è ora **presente nel repo** — `ai/classifica.py`, `ai/urgenza.py`,
+> `ai/jev_client.py`, `ai/schema.sql`, `ai/genera_testi_demo.py`,
+> `ai/requirements.txt`, `ai/.env.example`, più il kit del servizio live
+> `ai/deploy_space.py` + `ai/space/`. Il triage è **riproducibile da un clone**:
+> `ai/classifica.py` applica `ai/schema.sql` e classifica col **sentiment reale**
+> della pipeline (`pipeline/fonte_sentiment.py`: servizio live → modello locale
+> torch → file precalcolato), non con le regole keyword del mock didattico.
 >
-> Il componente di analisi del testo **effettivamente implementato** è la
-> **sentiment analysis** delle recensioni: vedi
+> **Riproducibilità offline:** le 270 recensioni si classificano dal file
+> precalcolato `pipeline/data/sentiment_precalcolato.json` (su git). Le 30 email
+> di `ai/data/richieste_demo.csv` richiedono il servizio live (Space HF, vedi
+> `ai/space/` + `ai/deploy_space.py`) oppure torch: senza di essi restano non
+> classificate e vengono conteggiate come mancanti. Il batch offline (precalcolato)
+> è già stato eseguito: `ai/classifica.py` ha applicato `ai/schema.sql` (colonna
+> `fonte`) e ri-classificato le **270 recensioni** col sentiment reale. Le **30
+> email restano mock** finché non gira il batch via Space (servizio live) o con torch.
+>
+> Il tutorial qui sotto resta la **guida didattica** (percorso mock → Jev) che
+> spiega come è fatto il codice. La **sentiment analysis** delle recensioni è il
+> componente di analisi del testo di riferimento: vedi
 > [`ai/Sentiment_v1/README.md`](Sentiment_v1/README.md) (notebook) e
 > `pipeline/sentiment.py` + [`pipeline/README.md`](../pipeline/README.md)
 > (integrazione nella pipeline, file precalcolato, servizio live).

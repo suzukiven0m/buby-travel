@@ -112,6 +112,57 @@ def test_recensioni(client):
     assert client.get("/api/recensioni?voto_min=11").status_code == 422
 
 
+def test_recensioni_sentiment(client):
+    # v_recensioni espone i campi sentiment_* (DW demo: 270 recensioni con sentiment).
+    r = client.get("/api/recensioni?page_size=1").json()["risultati"][0]
+    assert {
+        "sentiment", "sentiment_confidenza", "sentiment_metodo",
+        "sentiment_frasi", "sentiment_testo_intero", "sentiment_concordano",
+    } <= set(r)
+    assert r["sentiment"] in ("positivo", "neutro", "negativo", None)
+
+
+def test_sentiment_categorie(client):
+    r = client.get("/api/recensioni/sentiment-categorie?struttura_id=S01")
+    assert r.status_code == 200
+    rows = r.json()
+    assert rows and all(x["id_struttura"] == "S01" for x in rows)
+    assert {"categoria", "citazioni", "positive", "neutre", "negative", "pct_positive"} <= set(rows[0])
+    assert all(x["citazioni"] == x["positive"] + x["neutre"] + x["negative"] for x in rows)
+    # la rotta statica non deve essere scambiata per un id_recensione (ordine delle rotte)
+    assert client.get("/api/recensioni/sentiment-categorie").status_code == 200
+
+
+def test_guest_requests(client):
+    # triage AI (buby_travel_ai.testi_classificati, tipo='richiesta'): sola lettura.
+    r = client.get("/api/guest-requests")
+    assert r.status_code in (200, 404)  # 404 se il triage non è ancora stato eseguito
+    if r.status_code == 200:
+        j = r.json()
+        assert {"data", "meta"} <= set(j)
+        assert j["meta"]["total"] == len(j["data"]) == 30
+        x = j["data"][0]
+        assert {"id", "id_struttura", "received_at", "body", "category", "status", "classificatore"} <= set(x)
+        assert x["status"] == "new" and x["draft_reply"] is None
+    # il triage non ha workflow draft/sent: lista vuota, sempre 200
+    draft = client.get("/api/guest-requests?status=draft")
+    assert draft.status_code == 200 and draft.json()["data"] == []
+
+
+def test_guest_requests_schema_assente(client, monkeypatch):
+    # Clone fresco senza schema buby_travel_ai: InvalidSchemaName (3F000) è sibling
+    # di UndefinedTable (non sottoclasse) -> deve dare 404 (fallback demo), non 500.
+    from psycopg2 import errors
+
+    from app.routers import guest_requests as gr
+
+    def boom(*_a, **_k):
+        raise errors.InvalidSchemaName('schema "buby_travel_ai" does not exist')
+
+    monkeypatch.setattr(gr, "query", boom)
+    assert client.get("/api/guest-requests").status_code == 404
+
+
 # --- monitoraggio ----------------------------------------------------------
 
 

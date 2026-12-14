@@ -152,6 +152,13 @@ class Recensione(BaseModel):
     testo: str | None = None
     dq_flags: str | None = None
     caricato_il: datetime
+    # sentiment analysis (NULL se la recensione non ha testo o l'analisi è saltata)
+    sentiment: str | None = None
+    sentiment_confidenza: float | None = None
+    sentiment_metodo: str | None = None
+    sentiment_frasi: str | None = None
+    sentiment_testo_intero: str | None = None
+    sentiment_concordano: bool | None = None
     # dalla vista v_recensioni: join con prenotazione e struttura
     id_struttura: str
     struttura: str
@@ -163,6 +170,42 @@ class Recensione(BaseModel):
 
 class PrenotazioneDettaglio(Prenotazione):
     recensioni: list[Recensione]
+
+
+class SentimentCategoria(BaseModel):
+    """Breakdown sentiment per struttura e categoria (vista v_sentiment_categorie)."""
+    id_struttura: str
+    struttura: str
+    categoria: str
+    citazioni: int
+    positive: int
+    neutre: int
+    negative: int
+    pct_positive: float | None = None
+
+
+# ---------------------------------------------------------------------------
+# Smart Inbox (sola lettura sul triage AI: buby_travel_ai.testi_classificati)
+# ---------------------------------------------------------------------------
+class GuestRequest(BaseModel):
+    id: int
+    id_struttura: str
+    received_at: str
+    body: str
+    category: str | None = None
+    urgenza: int | None = None
+    draft_reply: str | None = None
+    status: str = "new"
+    classificatore: str | None = None  # provenienza: 'sentiment-reale' | 'mock' (tutorial)
+
+
+class GuestRequestsMeta(BaseModel):
+    total: int
+
+
+class GuestRequestsResponse(BaseModel):
+    data: list[GuestRequest]
+    meta: GuestRequestsMeta
 
 
 # ---------------------------------------------------------------------------
