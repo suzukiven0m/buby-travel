@@ -120,6 +120,9 @@ def test_monitoraggio(client):
     # SUCCESS con le dipendenze sentiment installate, PARTIAL sulla macchina demo senza torch.
     assert runs and runs[0]["status"] in {"SUCCESS", "PARTIAL"}
     assert runs[0]["sources_ok"] == 6
+    if runs[0]["status"] == "PARTIAL":
+        # PARTIAL è accettabile solo per il motivo dichiarato: sentiment saltato senza torch.
+        assert "sentiment" in (runs[0]["errors"] or "")
     assert client.get("/api/monitoraggio/runs?limit=0").status_code == 422
     scarti = client.get("/api/monitoraggio/scarti").json()
     assert scarti["totale"] == 6

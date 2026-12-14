@@ -34,6 +34,8 @@ da completare dal team Dati sui nomi reali qui sopra).
 nel formato nuovo da `pipeline/rigenera_recensioni.py`, ognuna collegata a una prenotazione
 reale). Le colonne sentiment restano NULL sulla macchina demo senza torch: per il sentiment
 completo vedi il runbook in `pipeline/README.md` ("Provare il sentiment completo").
+L'esecuzione demo senza torch è `PARTIAL` (sentiment saltato, motivo dichiarato in
+`pipeline_runs`); con le dipendenze sentiment installate è `SUCCESS`.
 
 ## 2. Formato di scambio
 

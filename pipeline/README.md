@@ -156,6 +156,8 @@ Il CSV demo `data/recensioni.csv` è nel formato nuovo: 270 recensioni, ognuna c
 prenotazione reale. `rigenera_recensioni.py` lo rigenera dal vecchio formato (senza
 `id_prenotazione`): matching deterministico su struttura, mese di soggiorno e data recensione,
 con self-check (270/270, nessun testo o voto modificato). Solo stdlib, nessuna dipendenza.
+Lo script è one-shot: si ferma se il CSV è già nel formato nuovo. Per riconvertire, ripristina
+prima il vecchio CSV dalla storia git (`git show <commit-iniziale>:pipeline/data/recensioni.csv`).
 
 - **Voto in formato unico** `voto_10` (0-10, un decimale): `4/5` → 8.0, `8,5/10` → 8.5, `85%` → 8.5,
   `★★★★☆` → 8.0. Un numero senza scala viene interpretato (≤5 su 5, ≤10 su 10) e marcato con flag.
@@ -212,7 +214,7 @@ più `esegui_notebook.py`.
 ## Provare il sentiment completo (macchina con più RAM)
 
 Il sentiment tiene in memoria 4 modelli fp32 (~4 GB): serve una macchina con **almeno 8 GB di RAM
-liberi**. La macchina demo può restare senza torch: le recensioni si caricano lo stesso (esecuzione
+totali (≥6 GB liberi)**. La macchina demo può restare senza torch: le recensioni si caricano lo stesso (esecuzione
 `PARTIAL`, colonne sentiment NULL) e, se vuoi il sentiment anche lì, riporti il database già
 calcolato (passo 7, facoltativo).
 
@@ -290,7 +292,7 @@ errore API transformers → il pin è `transformers==5.23.0`, segnala al team pr
 # sulla macchina capace:
 docker exec buby-postgres pg_dump -U postgres -Fc buby_travel > buby_travel.dump
 # condividi il dump sul Drive, poi sulla macchina demo (adatta utente al tuo DATABASE_URL):
-docker exec -i buby-postgres pg_restore -U buby -d buby_travel --clean --if-exists < buby_travel.dump
+docker exec -i buby-postgres pg_restore -U buby -d buby_travel --clean --if-exists --no-owner --no-acl < buby_travel.dump
 ```
 
 `--clean` sostituisce il DW locale (run incluse): accettabile per la demo. In alternativa condividi
