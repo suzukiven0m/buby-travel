@@ -1,0 +1,892 @@
+{
+ "creato_il": "2026-12-16T17:07:29",
+ "risultati": {
+  "Accoglienza eccellente e personale disponibile. Consiglio questo hotel a tutti.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "personale e servizio",
+     "citazione": "Accoglienza eccellente e personale disponibile",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.884,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Consiglio questo hotel a tutti",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.792,
+     "sentiment": "positivo"
+    }
+   ],
+   "score": 0.994,
+   "sentiment": "positivo",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "positivo"
+  },
+  "All'arrivo la prenotazione non risultava. Vergogna, abbiamo aspettato un'ora. Chiedo un rimborso.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "prenotazione e cancellazione",
+     "citazione": "All'arrivo la prenotazione non risultava",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.534,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Vergogna, abbiamo aspettato un'ora",
+     "regola": false,
+     "score_categoria": 0.161,
+     "score_sentiment": 0.928,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "prenotazione e cancellazione",
+     "citazione": "Chiedo un rimborso",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.42,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.986,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "C'è una navetta dall'aeroporto? Quanto costa e con che frequenza passa?": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "posizione",
+     "citazione": "C'è una navetta dall'aeroporto",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.804,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Quanto costa e con che frequenza passa",
+     "regola": false,
+     "score_categoria": 0.047,
+     "score_sentiment": 0.82,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.979,
+   "sentiment": "neutro",
+   "sentiment_frasi": "neutro",
+   "sentiment_testo": "neutro"
+  },
+  "Camera pulitissima e balcone fantastico. Soggiorno perfetto, complimenti allo staff.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "pulizia",
+     "citazione": "Camera pulitissima e balcone fantastico",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.933,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Soggiorno perfetto",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.904,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "personale e servizio",
+     "citazione": "complimenti allo staff",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.786,
+     "sentiment": "positivo"
+    }
+   ],
+   "score": 0.994,
+   "sentiment": "positivo",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "positivo"
+  },
+  "Colazione superba e personale attento. Una vacanza meravigliosa, torneremo.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "personale e servizio",
+     "citazione": "Colazione superba e personale attento",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.918,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "colazione e ristorante",
+     "citazione": "Colazione superba e personale attento",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.918,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Una vacanza meravigliosa",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.924,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "torneremo",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.448,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.993,
+   "sentiment": "positivo",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "positivo"
+  },
+  "Da due giorni non c'è acqua calda. Urgente: abbiamo bambini piccoli, intervenite subito.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "comfort camera",
+     "citazione": "Da due giorni non c'è acqua calda",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.75,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Urgente: abbiamo bambini piccoli",
+     "regola": false,
+     "score_categoria": 0.149,
+     "score_sentiment": 0.626,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "intervenite subito",
+     "regola": false,
+     "score_categoria": 0.128,
+     "score_sentiment": 0.545,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.986,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "I bambini pagano la tariffa intera? Vorrei capire il costo finale per la famiglia.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "prezzo",
+     "citazione": "I bambini pagano la tariffa intera",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.572,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "prezzo",
+     "citazione": "Vorrei capire il costo finale per la famiglia",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.316,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.87,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "neutro"
+  },
+  "I lenzuola non erano puliti all'arrivo. Segnalo il problema per la pulizia.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "pulizia",
+     "citazione": "I lenzuola non erano puliti all'arrivo",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.755,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "pulizia",
+     "citazione": "Segnalo il problema per la pulizia",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.81,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.974,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "Il materasso era scomodo e abbiamo dormito male. Peccato, la posizione era ottima.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "comfort camera",
+     "citazione": "Il materasso era scomodo e abbiamo dormito male",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.909,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "posizione",
+     "citazione": "Peccato, la posizione era ottima",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.814,
+     "sentiment": "positivo"
+    }
+   ],
+   "score": 0.938,
+   "sentiment": "negativo",
+   "sentiment_frasi": "misto",
+   "sentiment_testo": "negativo"
+  },
+  "Il nostro volo arriva alle 23. Per favore confermate che il check-in notturno è possibile.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "altro",
+     "citazione": "Il nostro volo arriva alle 23",
+     "regola": false,
+     "score_categoria": 0.106,
+     "score_sentiment": 0.769,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "check-in e reception",
+     "citazione": "Per favore confermate che il check-in notturno è possibile",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.64,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.273,
+   "sentiment": "negativo",
+   "sentiment_frasi": "neutro",
+   "sentiment_testo": "neutro"
+  },
+  "Il parcheggio è incluso nella tariffa? Abbiamo un'auto grande, serve un posto coperto.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "posizione",
+     "citazione": "Il parcheggio è incluso nella tariffa",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.791,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "prezzo",
+     "citazione": "Il parcheggio è incluso nella tariffa",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.791,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Abbiamo un'auto grande",
+     "regola": false,
+     "score_categoria": 0.25,
+     "score_sentiment": 0.784,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "serve un posto coperto",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.471,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.989,
+   "sentiment": "neutro",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "neutro"
+  },
+  "Il prezzo pagato era troppo alto rispetto ai servizi offerti. Chiedo un partial rimborso.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "prezzo",
+     "citazione": "Il prezzo pagato era troppo alto rispetto ai servizi offerti",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.817,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "prenotazione e cancellazione",
+     "citazione": "Chiedo un partial rimborso",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.762,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.984,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "Il riscaldamento era rotto e la camera fredda. Pessima esperienza, mai più.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "comfort camera",
+     "citazione": "Il riscaldamento era rotto e la camera fredda",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.877,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Pessima esperienza",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.934,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "mai più",
+     "regola": true,
+     "score_categoria": 1.0,
+     "score_sentiment": 1.0,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.988,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "Il wifi non funzionava in camera. Servizio da rivedere, peccato perché il resto era ottimo.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "wi-fi e internet",
+     "citazione": "Il wifi non funzionava in camera",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.649,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "personale e servizio",
+     "citazione": "Servizio da rivedere",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.324,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "peccato perché il resto era ottimo",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.814,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.952,
+   "sentiment": "negativo",
+   "sentiment_frasi": "misto",
+   "sentiment_testo": "negativo"
+  },
+  "La camera era sporca e il bagno aveva muffa. Chiedo il rimborso subito, è inaccettabile.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "comfort camera",
+     "citazione": "La camera era sporca e il bagno aveva muffa",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.905,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "pulizia",
+     "citazione": "La camera era sporca e il bagno aveva muffa",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.905,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "prenotazione e cancellazione",
+     "citazione": "Chiedo il rimborso subito",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.387,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "è inaccettabile",
+     "regola": false,
+     "score_categoria": 0.169,
+     "score_sentiment": 0.942,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.99,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "La colazione era fredda e con poca scelta. Deluso, mi aspettavo di meglio.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "colazione e ristorante",
+     "citazione": "La colazione era fredda e con poca scelta",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.911,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Deluso, mi aspettavo di meglio",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.947,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.989,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "La posizione è perfetta, a due passi dal centro e con una vista splendida. Ottimo soggiorno.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "posizione",
+     "citazione": "La posizione è perfetta",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.917,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "posizione",
+     "citazione": "a due passi dal centro e con una vista splendida",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.904,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Ottimo soggiorno",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.896,
+     "sentiment": "positivo"
+    }
+   ],
+   "score": 0.994,
+   "sentiment": "positivo",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "positivo"
+  },
+  "La spa era chiusa senza avviso. Deluso, avevamo scelto l'hotel proprio per quello.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "piscina e relax",
+     "citazione": "La spa era chiusa senza avviso",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.714,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Deluso, avevamo scelto l'hotel proprio per quello",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.745,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.982,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "La spiaggia convenzionata è lontana? Vorrei informazioni per organizzare le giornate.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "posizione",
+     "citazione": "La spiaggia convenzionata è lontana",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.824,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Vorrei informazioni per organizzare le giornate",
+     "regola": false,
+     "score_categoria": 0.092,
+     "score_sentiment": 0.761,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.883,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "Lavori edili dalle 7 del mattino, impossibile riposare. Inaccettabile, segnalate subito il problema.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "altro",
+     "citazione": "Lavori edili dalle 7 del mattino",
+     "regola": false,
+     "score_categoria": 0.076,
+     "score_sentiment": 0.784,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "impossibile riposare",
+     "regola": false,
+     "score_categoria": 0.198,
+     "score_sentiment": 0.856,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Inaccettabile, segnalate subito il problema",
+     "regola": false,
+     "score_categoria": 0.103,
+     "score_sentiment": 0.926,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.989,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "Non abbiamo dormito per il rumore in corridoio. Per favore rispondete, vorremmo un cambio camera.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "comfort camera",
+     "citazione": "Non abbiamo dormito per il rumore in corridoio",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.823,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "rumore",
+     "citazione": "Non abbiamo dormito per il rumore in corridoio",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.823,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Per favore rispondete",
+     "regola": false,
+     "score_categoria": 0.138,
+     "score_sentiment": 0.481,
+     "sentiment": "negativo"
+    },
+    {
+     "categoria": "camera",
+     "citazione": "vorremmo un cambio camera",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.464,
+     "sentiment": "negativo"
+    }
+   ],
+   "score": 0.979,
+   "sentiment": "negativo",
+   "sentiment_frasi": "negativo",
+   "sentiment_testo": "negativo"
+  },
+  "Possiamo fare il check-out alle 14 invece che alle 10? Partiamo nel pomeriggio.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "check-in e reception",
+     "citazione": "Possiamo fare il check-out alle 14 invece che alle 10",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.838,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Partiamo nel pomeriggio",
+     "regola": false,
+     "score_categoria": 0.161,
+     "score_sentiment": 0.664,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.943,
+   "sentiment": "neutro",
+   "sentiment_frasi": "neutro",
+   "sentiment_testo": "neutro"
+  },
+  "Possiamo portare un cane di taglia piccola? Vorrei informazioni prima di prenotare.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "altro",
+     "citazione": "Possiamo portare un cane di taglia piccola",
+     "regola": false,
+     "score_categoria": 0.097,
+     "score_sentiment": 0.674,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "prenotazione e cancellazione",
+     "citazione": "Vorrei informazioni prima di prenotare",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.849,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.691,
+   "sentiment": "neutro",
+   "sentiment_frasi": "neutro",
+   "sentiment_testo": "neutro"
+  },
+  "Potete confermare la prenotazione di settembre? Restiamo in attesa di una vostra risposta.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "prenotazione e cancellazione",
+     "citazione": "Potete confermare la prenotazione di settembre",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.663,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Restiamo in attesa di una vostra risposta",
+     "regola": false,
+     "score_categoria": 0.12,
+     "score_sentiment": 0.713,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.555,
+   "sentiment": "negativo",
+   "sentiment_frasi": "neutro",
+   "sentiment_testo": "neutro"
+  },
+  "Potete inviare la fattura del soggiorno? Serve per la nostra contabilità, appena possibile.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Potete inviare la fattura del soggiorno",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.814,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Serve per la nostra contabilità",
+     "regola": false,
+     "score_categoria": 0.176,
+     "score_sentiment": 0.353,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "appena possibile",
+     "regola": false,
+     "score_categoria": 0.154,
+     "score_sentiment": 0.567,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.854,
+   "sentiment": "neutro",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "neutro"
+  },
+  "Pulizia impeccabile, cena eccellente e staff accogliente. Grazie, soggiorno bellissimo.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "pulizia",
+     "citazione": "Pulizia impeccabile",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.9,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "personale e servizio",
+     "citazione": "cena eccellente e staff accogliente",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.902,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "colazione e ristorante",
+     "citazione": "cena eccellente e staff accogliente",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.902,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Grazie, soggiorno bellissimo",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.939,
+     "sentiment": "positivo"
+    }
+   ],
+   "score": 0.994,
+   "sentiment": "positivo",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "positivo"
+  },
+  "Quali escursioni consigliate in zona? Vorremmo organizzare qualcosa per questa settimana.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "posizione",
+     "citazione": "Quali escursioni consigliate in zona",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.774,
+     "sentiment": "neutro"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "Vorremmo organizzare qualcosa per questa settimana",
+     "regola": false,
+     "score_categoria": 0.141,
+     "score_sentiment": 0.3,
+     "sentiment": "positivo"
+    }
+   ],
+   "score": 0.479,
+   "sentiment": "neutro",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "neutro"
+  },
+  "Restiamo tre settimane: è previsto uno sconto sul prezzo totale?": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "prezzo",
+     "citazione": "Restiamo tre settimane: è previsto uno sconto sul prezzo totale",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.73,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.968,
+   "sentiment": "neutro",
+   "sentiment_frasi": "neutro",
+   "sentiment_testo": "neutro"
+  },
+  "Staff gentilissimo e vista mozzafiato sul lago. Torneremo sicuramente, grazie di tutto.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "personale e servizio",
+     "citazione": "Staff gentilissimo e vista mozzafiato sul lago",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.854,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "esperienza complessiva",
+     "citazione": "Torneremo sicuramente",
+     "regola": true,
+     "score_categoria": 1.0,
+     "score_sentiment": 1.0,
+     "sentiment": "positivo"
+    },
+    {
+     "categoria": "altro",
+     "citazione": "grazie di tutto",
+     "regola": false,
+     "score_categoria": 0.114,
+     "score_sentiment": 0.776,
+     "sentiment": "positivo"
+    }
+   ],
+   "score": 0.978,
+   "sentiment": "positivo",
+   "sentiment_frasi": "positivo",
+   "sentiment_testo": "positivo"
+  },
+  "Vorrei sapere il prezzo per due notti in camera doppia nel weekend del 20 agosto.": {
+   "metodo": "modello addestrato",
+   "motivi": [
+    {
+     "categoria": "prezzo",
+     "citazione": "Vorrei sapere il prezzo per due notti in camera doppia nel weekend del 20 agosto",
+     "regola": false,
+     "score_categoria": 1.0,
+     "score_sentiment": 0.85,
+     "sentiment": "neutro"
+    }
+   ],
+   "score": 0.906,
+   "sentiment": "neutro",
+   "sentiment_frasi": "neutro",
+   "sentiment_testo": "neutro"
+  }
+ },
+ "testi": 30
+}

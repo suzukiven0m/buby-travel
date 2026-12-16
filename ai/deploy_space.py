@@ -5,8 +5,10 @@ Il token write serve solo all'upload una-tantum; a runtime basta un token read.
 
     HF_TOKEN=hf_xxx python ai/deploy_space.py
 
-Cosa fa: crea il repo Space, carica il codice (Dockerfile + README + i .py della pipeline)
-e il modello FT v3 via git-lfs, imposta hardware cpu-basic e il secret SENTIMENT_SERVICE_KEY.
+Cosa fa: crea un repo modello separato (pubblico) col FT v3 via git-lfs — i repo Space
+hanno un cap di 1 GB sul repo, i repo modello no — poi crea lo Space col solo codice
+(Dockerfile + README + i .py della pipeline; il Dockerfile scarica il FT in build),
+imposta hardware cpu-basic e il secret SENTIMENT_SERVICE_KEY.
 Stampa l'URL dello Space e la chiave da mettere in backend/.env (SENTIMENT_SERVICE_URL/KEY).
 """
 import os
@@ -25,6 +27,7 @@ FT_DIR = ROOT / "ai" / "Sentiment_v1" / "modelli"
 CODICE = ["servizio_sentiment.py", "sentiment.py", "config.py", "fonte_sentiment.py"]
 FT_FILE = ["config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"]
 SPACE_NAME = os.getenv("HF_SPACE_NAME", "buby-sentiment")
+MODEL_NAME = os.getenv("HF_MODEL_NAME", "buby-sentiment-ft")
 
 
 def main() -> int:
@@ -43,11 +46,20 @@ def main() -> int:
 
     api = HfApi(token=token)
     user = api.whoami()["name"]
+
+    # FT v3 in un repo modello separato (pubblico): i repo Space hanno un cap di 1 GB,
+    # i repo modello no. Flat alla root, così il Dockerfile li trova in /app/modelli.
+    model_repo = f"{user}/{MODEL_NAME}"
+    print(f"Repo modello: {model_repo} (pubblico)")
+    api.create_repo(model_repo, repo_type="model", private=False, exist_ok=True)
+    for f in FT_FILE:
+        upload_file(path_or_fileobj=str(FT_DIR / f), path_in_repo=f,
+                    repo_id=model_repo, repo_type="model", commit_message=f"Modello FT v3: {f}")
+
+    # Space: solo codice. Il Dockerfile scarica il FT dal repo modello in build.
     repo_id = f"{user}/{SPACE_NAME}"
     print(f"Repo Space: {repo_id} (pubblico, sdk docker)")
     api.create_repo(repo_id, repo_type="space", space_sdk="docker", private=False, exist_ok=True)
-
-    # Codice: Dockerfile + README dello Space + i .py della pipeline (niente duplicati committati).
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         shutil.copy(SPACE_DIR / "Dockerfile", stage / "Dockerfile")
@@ -56,11 +68,6 @@ def main() -> int:
             shutil.copy(PIPELINE / f, stage / f)
         upload_folder(folder_path=str(stage), repo_id=repo_id, repo_type="space",
                       commit_message="Servizio sentiment: codice + Dockerfile")
-
-    # FT v3 via git-lfs (upload_file gestisce LFS per i file grandi).
-    for f in FT_FILE:
-        upload_file(path_or_fileobj=str(FT_DIR / f), path_in_repo=f"modelli/{f}",
-                    repo_id=repo_id, repo_type="space", commit_message=f"Modello FT v3: {f}")
 
     api.request_space_hardware(repo_id, hardware=SpaceHardware.CPU_BASIC)
     key = os.getenv("SENTIMENT_SERVICE_KEY") or secrets.token_urlsafe(32)

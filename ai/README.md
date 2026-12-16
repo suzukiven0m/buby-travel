@@ -9,14 +9,21 @@
 > della pipeline (`pipeline/fonte_sentiment.py`: servizio live → modello locale
 > torch → file precalcolato), non con le regole keyword del mock didattico.
 >
-> **Riproducibilità offline:** le 270 recensioni si classificano dal file
-> precalcolato `pipeline/data/sentiment_precalcolato.json` (su git). Le 30 email
-> di `ai/data/richieste_demo.csv` richiedono il servizio live (Space HF, vedi
-> `ai/space/` + `ai/deploy_space.py`) oppure torch: senza di essi restano non
-> classificate e vengono conteggiate come mancanti. Il batch offline (precalcolato)
-> è già stato eseguito: `ai/classifica.py` ha applicato `ai/schema.sql` (colonna
-> `fonte`) e ri-classificato le **270 recensioni** col sentiment reale. Le **30
-> email restano mock** finché non gira il batch via Space (servizio live) o con torch.
+> **Servizio live + batch reale eseguito:** il servizio sentiment è deployato
+> come **Space HF pubblico** `suzukiven0m/buby-sentiment` (kit `ai/space/` +
+> `ai/deploy_space.py`): il modello FT v3 vive nel model repo
+> `suzukiven0m/buby-sentiment-ft` e viene scaricato a build-time nel Docker
+> (il repo Space ha un tetto di 1 GB, il model repo no). `ai/classifica.py` ha
+> eseguito il batch **via Space**: **300 righe** in `buby_travel_ai.testi_classificati`
+> (270 recensioni + 30 email), tutte `fonte='servizio'`,
+> `classificatore='sentiment-reale'` — le **30 email non sono più mock**.
+>
+> **Riproducibilità offline:** gli stessi risultati sono su git come precalcolato —
+> `pipeline/data/sentiment_precalcolato.json` (270 recensioni) +
+> `ai/data/sentiment_precalcolato_email.json` (30 email, esportato dal batch via
+> Space). Un clone senza Space né torch riclassifica tutte le **300 righe** dal
+> merge dei due file (`pipeline/fonte_sentiment.py`: servizio live → torch →
+> precalcolato); i mancanti vanno conteggiati e riportati (oggi **0**).
 >
 > Il tutorial qui sotto resta la **guida didattica** (percorso mock → Jev) che
 > spiega come è fatto il codice. La **sentiment analysis** delle recensioni è il
