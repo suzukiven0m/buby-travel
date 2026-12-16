@@ -1,5 +1,5 @@
 {
- "creato_il": "2026-12-16T17:07:29",
+ "creato_il": "2026-12-16T17:36:52",
  "risultati": {
   "Accoglienza eccellente e personale disponibile. Consiglio questo hotel a tutti.": {
    "metodo": "modello addestrato",
@@ -41,7 +41,7 @@
      "categoria": "altro",
      "citazione": "Vergogna, abbiamo aspettato un'ora",
      "regola": false,
-     "score_categoria": 0.161,
+     "score_categoria": 0.159,
      "score_sentiment": 0.928,
      "sentiment": "negativo"
     },
@@ -173,7 +173,7 @@
      "categoria": "altro",
      "citazione": "Urgente: abbiamo bambini piccoli",
      "regola": false,
-     "score_categoria": 0.149,
+     "score_categoria": 0.148,
      "score_sentiment": 0.626,
      "sentiment": "negativo"
     },
@@ -181,7 +181,7 @@
      "categoria": "altro",
      "citazione": "intervenite subito",
      "regola": false,
-     "score_categoria": 0.128,
+     "score_categoria": 0.129,
      "score_sentiment": 0.545,
      "sentiment": "negativo"
     }
@@ -314,7 +314,7 @@
      "categoria": "altro",
      "citazione": "Abbiamo un'auto grande",
      "regola": false,
-     "score_categoria": 0.25,
+     "score_categoria": 0.251,
      "score_sentiment": 0.784,
      "sentiment": "positivo"
     },
@@ -454,7 +454,7 @@
      "categoria": "altro",
      "citazione": "è inaccettabile",
      "regola": false,
-     "score_categoria": 0.169,
+     "score_categoria": 0.167,
      "score_sentiment": 0.942,
      "sentiment": "negativo"
     }
@@ -562,7 +562,7 @@
      "categoria": "altro",
      "citazione": "Vorrei informazioni per organizzare le giornate",
      "regola": false,
-     "score_categoria": 0.092,
+     "score_categoria": 0.091,
      "score_sentiment": 0.761,
      "sentiment": "neutro"
     }
@@ -579,7 +579,7 @@
      "categoria": "altro",
      "citazione": "Lavori edili dalle 7 del mattino",
      "regola": false,
-     "score_categoria": 0.076,
+     "score_categoria": 0.077,
      "score_sentiment": 0.784,
      "sentiment": "neutro"
     },
@@ -587,7 +587,7 @@
      "categoria": "altro",
      "citazione": "impossibile riposare",
      "regola": false,
-     "score_categoria": 0.198,
+     "score_categoria": 0.195,
      "score_sentiment": 0.856,
      "sentiment": "negativo"
     },
@@ -628,7 +628,7 @@
      "categoria": "altro",
      "citazione": "Per favore rispondete",
      "regola": false,
-     "score_categoria": 0.138,
+     "score_categoria": 0.139,
      "score_sentiment": 0.481,
      "sentiment": "negativo"
     },
@@ -678,7 +678,7 @@
      "categoria": "altro",
      "citazione": "Possiamo portare un cane di taglia piccola",
      "regola": false,
-     "score_categoria": 0.097,
+     "score_categoria": 0.095,
      "score_sentiment": 0.674,
      "sentiment": "neutro"
     },
@@ -711,7 +711,7 @@
      "categoria": "altro",
      "citazione": "Restiamo in attesa di una vostra risposta",
      "regola": false,
-     "score_categoria": 0.12,
+     "score_categoria": 0.121,
      "score_sentiment": 0.713,
      "sentiment": "neutro"
     }
@@ -736,7 +736,7 @@
      "categoria": "altro",
      "citazione": "Serve per la nostra contabilità",
      "regola": false,
-     "score_categoria": 0.176,
+     "score_categoria": 0.173,
      "score_sentiment": 0.353,
      "sentiment": "positivo"
     },
@@ -810,7 +810,7 @@
      "categoria": "altro",
      "citazione": "Vorremmo organizzare qualcosa per questa settimana",
      "regola": false,
-     "score_categoria": 0.141,
+     "score_categoria": 0.14,
      "score_sentiment": 0.3,
      "sentiment": "positivo"
     }
@@ -860,7 +860,7 @@
      "categoria": "altro",
      "citazione": "grazie di tutto",
      "regola": false,
-     "score_categoria": 0.114,
+     "score_categoria": 0.115,
      "score_sentiment": 0.776,
      "sentiment": "positivo"
     }

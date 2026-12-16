@@ -40,7 +40,7 @@ sys.path.insert(0, str(BASE))                     # urgenza, jev_client
 # Import locali dopo load_dotenv/sys.path: fonte_sentiment legge l'env all'import,
 # urgenza vive in ai/. E402 soppresso: devono stare dopo la preparazione del path.
 # isort: off
-import fonte_sentiment  # noqa: E402
+import fonte_sentiment  # noqa: E402  # pyright: ignore[reportMissingImports] (sys.path pipeline a runtime)
 from urgenza import urgenza  # noqa: E402
 # isort: on
 
@@ -120,6 +120,7 @@ INSERT INTO buby_travel_ai.testi_classificati
      sentiment, urgenza, categoria, confidence, classificatore, fonte)
 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
 ON CONFLICT (id_testo) DO UPDATE SET
+    id_struttura = EXCLUDED.id_struttura,
     sentiment = EXCLUDED.sentiment,
     urgenza = EXCLUDED.urgenza,
     categoria = EXCLUDED.categoria,

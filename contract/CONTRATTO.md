@@ -92,6 +92,12 @@ errori: 404 (non trovato), 422 (parametri non validi). Esempi reali in `esempi/`
 | `GET /api/monitoraggio/fonti` | — | riepilogo per fonte/struttura da `v_riepilogo_fonti` |
 | `GET /api/health` | — | `{"status": "ok", "database": "up"}` |
 
+### Smart Inbox (triage AI, sola lettura)
+
+| Endpoint | Parametri | Risposta |
+|----------|-----------|----------|
+| `GET /api/guest-requests` | — | richieste email dal triage `buby_travel_ai.testi_classificati` (tipo='richiesta'): `category`, `urgenza`, `classificatore` ('sentiment-reale'), `draft_reply` (null, sola lettura). `id_struttura` è `""` per le richieste (email generiche, non legate a una struttura). Se lo schema AI manca → 404, il frontend usa un fallback demo etichettato |
+
 ## 4. Regole
 
 - [x] Schema reale documentato (allineato al DDL della pipeline) — **da confermare dal team Dati**

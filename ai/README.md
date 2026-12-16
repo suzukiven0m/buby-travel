@@ -72,10 +72,10 @@ Due punti importanti:
   non l'id. Il codice fa un lookup in sola lettura sulla tabella `strutture`
   del DW, dove il nome è univoco, per ottenere `id_struttura`.
   Il match è esatto: se un nome non è nel DW, la riga viene scritta con
-  `id_struttura` NULL e il run stampa un avviso. Nel demo succede per 37
-  recensioni con varianti del nome ("Riva del Lago", "Chalet Alpino Limone",
-  ...): è un finding di data quality da normalizzare nella vostra preparazione
-  dati e da riportare in `docs/report_analisi.md`.
+  `id_struttura` NULL e il run stampa un avviso. I nomi nel demo sono già
+  normalizzati (PR #14): il lookup risolve **270/270** recensioni. L'upsert
+  aggiorna anche `id_struttura` al rilancio, così una normalizzazione successiva
+  sanifica le righe già scritte (il finding storico delle 37 varianti è risolto).
 
 ## Prima di iniziare
 

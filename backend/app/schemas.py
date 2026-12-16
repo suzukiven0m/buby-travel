@@ -189,7 +189,7 @@ class SentimentCategoria(BaseModel):
 # ---------------------------------------------------------------------------
 class GuestRequest(BaseModel):
     id: int
-    id_struttura: str
+    id_struttura: str  # "" per le richieste email (non legate a una struttura)
     received_at: str
     body: str
     category: str | None = None
