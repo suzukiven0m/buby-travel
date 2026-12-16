@@ -76,6 +76,8 @@ Due punti importanti:
   normalizzati (PR #14): il lookup risolve **270/270** recensioni. L'upsert
   aggiorna anche `id_struttura` al rilancio, così una normalizzazione successiva
   sanifica le righe già scritte (il finding storico delle 37 varianti è risolto).
+  Il lookup resta esatto (non usa la mappa alias della pipeline): un futuro nome
+  variante non normalizzato produrrebbe ancora NULL.
 
 ## Prima di iniziare
 
