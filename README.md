@@ -20,7 +20,7 @@ buby/
 ├── contract/     ← il contratto dati: schema + esempi (accordo tra i team)
 ├── data/         ← raw/clean/enriched: segnaposto vuoti (flusso storico, non implementato)
 ├── pipeline/     ← ETL Prefect (flow.py): 6 DB sorgente → DW PostgreSQL; CSV in pipeline/data/
-├── ai/           ← sentiment analysis (Sentiment_v1) + tutorial triage (codice non nel repo)
+├── ai/           ← triage AI (sentiment, urgenza, categoria) + modello sentiment (Sentiment_v1)
 ├── backend/      ← API (FastAPI) in sola lettura sul DW PostgreSQL
 ├── frontend/     ← interfaccia web React: dashboard, reputazione, ricerca, inbox
 └── docs/         ← dizionario dei dati, architettura, istruzioni
@@ -28,9 +28,8 @@ buby/
 
 Il componente di analisi del testo del team Dati è la **sentiment analysis**
 delle recensioni (`ai/Sentiment_v1/` + `pipeline/sentiment.py`), documentata in
-[`pipeline/README.md`](pipeline/README.md). [`ai/README.md`](ai/README.md) è un
-tutorial per costruire un triage di recensioni/email (mock → Jev): il codice di
-quel triage **non è nel repo**, è una guida didattica, non un componente attivo.
+[`pipeline/README.md`](pipeline/README.md). [`ai/README.md`](ai/README.md) racconta il **triage AI** di recensioni/email
+(sentiment, urgenza, categoria): è un componente attivo, il codice è in `ai/`.
 
 ## Diagrammi (il progetto a colpo d'occhio)
 

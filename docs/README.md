@@ -14,7 +14,7 @@ il progetto, non tutta alla fine.
 | `struttura_analisi.md` | Schema delle analisi da mostrare nella Control Room | Team Dati |
 | `diagrams/` | Sorgenti D2 + SVG dei diagrammi, con mini guida per modificarli | Team Web |
 | [`ai/Sentiment_v1/README.md`](../ai/Sentiment_v1/README.md) | Pipeline sentiment delle recensioni (componente AI implementato) | Team Dati |
-| [`ai/README.md`](../ai/README.md) | Tutorial triage AI (mock → Jev): guida didattica, codice non nel repo | Team Dati |
+| [`ai/README.md`](../ai/README.md) | Triage AI: mappa facile del componente (stato reale, come funziona, AI responsabile) | Team Dati |
 
 Da creare: `istruzioni_installazione.md` (avvio da zero — oggi le istruzioni sono in
 `backend/README.md`, `frontend/README.md`, `pipeline/README.md` e `dev.sh`) e
