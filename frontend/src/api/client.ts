@@ -19,6 +19,7 @@ import type {
   Prenotazione,
   Recensione,
   ReputazioneKpi,
+  SentimentCategoria,
   Stagionalita,
   Struttura,
 } from "./types";
@@ -578,6 +579,14 @@ export async function listRecensioni(params: {
     page_size: pageSize,
     risultati: merged.slice(start, start + pageSize),
   };
+}
+
+export async function getSentimentCategorie(params: { scope?: string } = {}): Promise<SentimentCategoria[]> {
+  const ids = areaIdsForScope(params.scope ?? "");
+  const rows = await request<SentimentCategoria[]>(
+    `/api/recensioni/sentiment-categorie${queryString({ struttura_id: ids ? undefined : params.scope || undefined })}`,
+  );
+  return ids ? rows.filter((r) => ids.includes(r.id_struttura)) : rows;
 }
 
 // --- Smart Inbox HITL (in attesa che il collega esponga /api/guest-requests) ---

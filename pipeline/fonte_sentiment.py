@@ -9,8 +9,13 @@ import json
 import os
 import urllib.request
 
-from config import (SENTIMENT_PRECALCOLATO, SENTIMENT_SERVICE_KEY, SENTIMENT_SERVICE_TIMEOUT,
-                    SENTIMENT_SERVICE_URL)
+from config import (
+    SENTIMENT_PRECALCOLATO,
+    SENTIMENT_PRECALCOLATO_EMAIL,
+    SENTIMENT_SERVICE_KEY,
+    SENTIMENT_SERVICE_TIMEOUT,
+    SENTIMENT_SERVICE_URL,
+)
 
 BLOCCO = 50   # testi per ogni chiamata al servizio
 
@@ -20,21 +25,30 @@ def chiedi_al_servizio(testi: list) -> dict:
     risultati = {}
     for i in range(0, len(testi), BLOCCO):
         corpo = json.dumps({"testi": testi[i:i + BLOCCO]}).encode("utf-8")
+        # pi-lens-ignore: S310, dynamic-urllib-use-detected — SENTIMENT_SERVICE_URL è config fidata dell'operatore (http/https), non input utente
         richiesta = urllib.request.Request(f"{SENTIMENT_SERVICE_URL}/analizza", data=corpo, method="POST",
                                            headers={"Content-Type": "application/json"})
         if SENTIMENT_SERVICE_KEY:
             richiesta.add_header("X-API-Key", SENTIMENT_SERVICE_KEY)
+        # pi-lens-ignore: S310, dynamic-urllib-use-detected — URL da config fidata; errore di rete gestito dal chiamante
         with urllib.request.urlopen(richiesta, timeout=SENTIMENT_SERVICE_TIMEOUT) as risposta:
+            # pi-lens-ignore: unchecked-throwing-call-python — json.loads: try/except nel chiamante ottieni_risultati
             risultati.update(json.loads(risposta.read())["risultati"])
     return risultati
 
 
 def leggi_precalcolato() -> dict:
-    """{testo: risultato} dal file precalcolato (vuoto se il file non c'è)."""
-    if not os.path.exists(SENTIMENT_PRECALCOLATO):
-        return {}
-    with open(SENTIMENT_PRECALCOLATO, encoding="utf-8") as f:
-        return json.load(f)["risultati"]
+    """{testo: risultato} unendo i due file precalcolati: recensioni (pipeline) + email demo (ai).
+    Vuoto se nessun file esiste. Le email stanno in un file separato perché esporta_sentiment.py
+    riscrive wholesale solo le recensioni dal DW: unirle lì le cancellerebbe."""
+    risultati = {}
+    for path in (SENTIMENT_PRECALCOLATO, SENTIMENT_PRECALCOLATO_EMAIL):
+        if os.path.exists(path):
+            # pi-lens-ignore: unchecked-throwing-call-python — open guardato da os.path.exists
+            with open(path, encoding="utf-8") as f:
+                # pi-lens-ignore: unchecked-throwing-call-python — cache corrotta: l'errore deve propagare (loud)
+                risultati.update(json.load(f)["risultati"])
+    return risultati
 
 
 def ottieni_risultati(testi: list, log=print) -> tuple[dict, str]:
@@ -48,7 +62,7 @@ def ottieni_risultati(testi: list, log=print) -> tuple[dict, str]:
             log(f"Sentiment: servizio {SENTIMENT_SERVICE_URL} non raggiungibile ({type(e).__name__}: {e}), "
                 f"provo il modello locale")
     try:
-        import sentiment as sa   # importa torch/transformers solo qui
+        import sentiment as sa  # importa torch/transformers solo qui
         return sa.analizza_recensioni(testi, log=log), "modello locale"
     except Exception as errore_locale:
         precalcolato = leggi_precalcolato()

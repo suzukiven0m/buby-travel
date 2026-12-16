@@ -313,6 +313,11 @@ SENTIMENT_SERVICE_TIMEOUT = int(os.getenv("SENTIMENT_SERVICE_TIMEOUT", "600"))
 # Risultati già calcolati (esporta_sentiment.py): si usano se mancano sia il servizio sia torch
 SENTIMENT_PRECALCOLATO = os.path.abspath(os.getenv(
     "SENTIMENT_PRECALCOLATO", os.path.join(BASE_DIR, "data", "sentiment_precalcolato.json")))
+# Precalcolato delle email demo (ai/classifica.py): file SEPARATO, unito a quello delle recensioni
+# da fonte_sentiment.leggi_precalcolato() per riprodurre offline il triage (270 recensioni + 30 email).
+SENTIMENT_PRECALCOLATO_EMAIL = os.path.abspath(os.getenv(
+    "SENTIMENT_PRECALCOLATO_EMAIL",
+    os.path.join(os.path.dirname(BASE_DIR), "ai", "data", "sentiment_precalcolato_email.json")))
 
 # Recensioni: piattaforme ammesse (i valori sconosciuti diventano "Altro", con flag)
 PIATTAFORME = ["Sito ufficiale", "StayHub", "TravelNest", "Google", "Tripadvisor",

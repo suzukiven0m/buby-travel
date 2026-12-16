@@ -11,13 +11,19 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ApiError, getReputazioneScope, listRecensioni } from "../api/client";
+import { ApiError, getReputazioneScope, getSentimentCategorie, listRecensioni } from "../api/client";
 import { erroreIntervallo } from "../lib/intervallo";
-import type { Recensione, ReputazioneKpi, Struttura } from "../api/types";
+import type { Recensione, ReputazioneKpi, SentimentCategoria, Struttura } from "../api/types";
 import { IconAlert, IconLake, IconMountain, IconSearch, IconSparkles } from "../components/Icons";
 import { ScopeSelect } from "../components/ScopeSelect";
 import { AI_TRIAGE_REFERENCE } from "../data/corpusInsights";
 import { CANONICAL_STRUTTURE, getAreaByStrutturaId, getScopeLabel } from "../data/properties";
+
+const SENTIMENT_STYLE: Record<string, string> = {
+  positivo: "bg-emerald-100 text-emerald-800",
+  neutro: "bg-slate-100 text-slate-600",
+  negativo: "bg-red-100 text-red-800",
+};
 
 export default function Reputazione({
   strutture,
@@ -40,6 +46,7 @@ export default function Reputazione({
   const [lagoKpi, setLagoKpi] = useState<ReputazioneKpi | null>(null);
   const [montagnaKpi, setMontagnaKpi] = useState<ReputazioneKpi | null>(null);
   const [recensioni, setRecensioni] = useState<Recensione[]>([]);
+  const [categorie, setCategorie] = useState<SentimentCategoria[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,6 +66,7 @@ export default function Reputazione({
       setLagoKpi(null);
       setMontagnaKpi(null);
       setRecensioni([]);
+      setCategorie([]);
       return;
     }
     let active = true;
@@ -70,13 +78,15 @@ export default function Reputazione({
       getReputazioneScope({ scope: "area:lago", dal, al, granularita: "mese" }),
       getReputazioneScope({ scope: "area:montagna", dal, al, granularita: "mese" }),
       listRecensioni({ scope, dal, al, page: 1, page_size: 200 }),
+      getSentimentCategorie({ scope }),
     ])
-      .then(([main, lago, mont, revs]) => {
+      .then(([main, lago, mont, revs, cats]) => {
         if (!active) return;
         setKpi(main);
         setLagoKpi(lago);
         setMontagnaKpi(mont);
         setRecensioni(revs.risultati);
+        setCategorie(cats);
       })
       .catch((err: unknown) => {
         if (!active) return;
@@ -119,6 +129,19 @@ export default function Reputazione({
     });
     return res;
   }, [recensioni, searchText, piattaformaFilter, scoreFilter, sortBy]);
+
+  const categorieAggregate = useMemo(() => {
+    const map = new Map<string, { categoria: string; positive: number; neutre: number; negative: number; citazioni: number }>();
+    for (const c of categorie) {
+      const prev = map.get(c.categoria) ?? { categoria: c.categoria, positive: 0, neutre: 0, negative: 0, citazioni: 0 };
+      prev.positive += c.positive;
+      prev.neutre += c.neutre;
+      prev.negative += c.negative;
+      prev.citazioni += c.citazioni;
+      map.set(c.categoria, prev);
+    }
+    return [...map.values()].sort((a, b) => b.citazioni - a.citazioni);
+  }, [categorie]);
 
   const hasReviews = (kpi?.riepilogo.num_recensioni ?? 0) > 0;
 
@@ -366,6 +389,30 @@ export default function Reputazione({
             </div>
           </section>
 
+          {/* Sentiment per categoria (vista v_sentiment_categorie) */}
+          {categorieAggregate.length > 0 && (
+            <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+              <h3 className="text-sm font-bold text-slate-900">Sentiment per Categoria</h3>
+              <p className="mb-3 text-xs text-slate-500">
+                Cosa piace e cosa no, dalle citazioni delle recensioni (positive / neutre / negative).
+              </p>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={categorieAggregate}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="categoria" tick={{ fontSize: 11 }} />
+                    <YAxis tick={{ fontSize: 11 }} />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="positive" name="Positive" stackId="s" fill="#10b981" isAnimationActive={false} />
+                    <Bar dataKey="neutre" name="Neutre" stackId="s" fill="#cbd5e1" isAnimationActive={false} />
+                    <Bar dataKey="negative" name="Negative" stackId="s" fill="#ef4444" isAnimationActive={false} radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          )}
+
           {/* Explorer recensioni */}
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -451,6 +498,27 @@ export default function Reputazione({
                       <p className="mt-1 line-clamp-3 text-xs text-slate-600">
                         {r.testo ?? "—"}
                       </p>
+                      {r.sentiment && (
+                        <div className="mt-2 flex items-center gap-1.5">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              SENTIMENT_STYLE[r.sentiment] ?? "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {r.sentiment}
+                          </span>
+                          {r.sentiment_confidenza !== null && (
+                            <span className="font-mono text-[10px] text-slate-400">
+                              {(r.sentiment_confidenza * 100).toFixed(0)}%
+                            </span>
+                          )}
+                          {r.sentiment_concordano === false && (
+                            <span className="text-[10px] text-amber-600" title="Frasi e testo intero discordano: da ricontrollare">
+                              ⚠
+                            </span>
+                          )}
+                        </div>
+                      )}
                       <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
                         <span>{r.piattaforma}</span>
                         <span className="font-mono">{r.data_recensione}</span>

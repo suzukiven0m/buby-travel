@@ -92,6 +92,24 @@ export interface Recensione {
   check_in: string;
   check_out: string;
   canale: string;
+  // sentiment analysis (null se la recensione non ha testo o l'analisi è saltata)
+  sentiment: string | null;
+  sentiment_confidenza: number | null;
+  sentiment_metodo: string | null;
+  sentiment_frasi: string | null;
+  sentiment_testo_intero: string | null;
+  sentiment_concordano: boolean | null;
+}
+
+export interface SentimentCategoria {
+  id_struttura: string;
+  struttura: string;
+  categoria: string;
+  citazioni: number;
+  positive: number;
+  neutre: number;
+  negative: number;
+  pct_positive: number | null;
 }
 
 // --- KPI Occupazione ---
@@ -178,6 +196,7 @@ export interface GuestRequest {
   urgenza?: number | null;
   draft_reply: string | null;
   status: "new" | "draft" | "sent";
+  classificatore?: string | null;
 }
 
 export interface GuestRequestUpdate {

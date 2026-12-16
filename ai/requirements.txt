@@ -1,0 +1,6 @@
+# Triage AI (ai/classifica.py): DB + .env. Il sentiment reale arriva da
+# pipeline/fonte_sentiment.py (servizio HF Space o precalcolato): niente torch qui.
+psycopg2-binary
+python-dotenv
+# Deploy del servizio sentiment come HF Space (ai/deploy_space.py).
+huggingface_hub

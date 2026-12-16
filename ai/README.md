@@ -1,15 +1,38 @@
 # Triage AI dei testi ospiti (team DA)
 
-> **Stato nel repo:** questo è un **tutorial didattico** per costruire un triage
-> di recensioni/email (classificatore mock → Jev). Il codice che descrive
-> (`ai/classifica.py`, `ai/jev_client.py`, `ai/schema.sql`, `ai/genera_testi_demo.py`,
-> `ai/requirements.txt`, `ai/.env.example`) **non è committato nel repo**: va creato
-> seguendo la guida. Lo schema `buby_travel_ai` e la tabella `testi_classificati`
-> esistono nel DW locale come residuo di un'esecuzione passata, ma senza il codice
-> non sono riproducibili da un clone.
+> **Stato nel repo (aggiornato):** il codice del triage descritto da questo
+> tutorial è ora **presente nel repo** — `ai/classifica.py`, `ai/urgenza.py`,
+> `ai/jev_client.py`, `ai/schema.sql`, `ai/genera_testi_demo.py`,
+> `ai/requirements.txt`, `ai/.env.example`, più il kit del servizio live
+> `ai/deploy_space.py` + `ai/space/`. Il triage è **riproducibile da un clone**:
+> `ai/classifica.py` applica `ai/schema.sql` e classifica col **sentiment reale**
+> della pipeline (`pipeline/fonte_sentiment.py`: servizio live → modello locale
+> torch → file precalcolato), non con le regole keyword del mock didattico.
 >
-> Il componente di analisi del testo **effettivamente implementato** è la
-> **sentiment analysis** delle recensioni: vedi
+> **Servizio live + batch reale eseguito:** il servizio sentiment è deployato
+> come **Space HF pubblico** `suzukiven0m/buby-sentiment` (kit `ai/space/` +
+> `ai/deploy_space.py`): il modello FT v3 vive nel model repo
+> `suzukiven0m/buby-sentiment-ft` e viene scaricato a build-time nel Docker
+> (il repo Space ha un tetto di 1 GB, il model repo no). `ai/classifica.py` ha
+> eseguito il batch **via Space**: **300 righe** in `buby_travel_ai.testi_classificati`
+> (270 recensioni + 30 email), tutte `fonte='servizio'`,
+> `classificatore='sentiment-reale'` — le **30 email non sono più mock**.
+>
+> **Riproducibilità offline:** gli stessi risultati sono su git come precalcolato —
+> `pipeline/data/sentiment_precalcolato.json` (270 recensioni) +
+> `ai/data/sentiment_precalcolato_email.json` (30 email, esportato dal batch via
+> Space). Un clone senza Space né torch riclassifica tutte le **300 righe** dal
+> merge dei due file (`pipeline/fonte_sentiment.py`: servizio live → torch →
+> precalcolato); i mancanti vanno conteggiati e riportati (oggi **0**).
+>
+> **Nota demo (18 dic):** lo Space free `cpu-basic` può dormire (già successo una
+> volta: `/salute` non-JSON). **Non rilanciare `ai/classifica.py` live durante la
+> demo**: il DB è già popolato (300 righe) e il precalcolato offline copre il resto.
+> La demo legge il DB, non ricalcola.
+>
+> Il tutorial qui sotto resta la **guida didattica** (percorso mock → Jev) che
+> spiega come è fatto il codice. La **sentiment analysis** delle recensioni è il
+> componente di analisi del testo di riferimento: vedi
 > [`ai/Sentiment_v1/README.md`](Sentiment_v1/README.md) (notebook) e
 > `pipeline/sentiment.py` + [`pipeline/README.md`](../pipeline/README.md)
 > (integrazione nella pipeline, file precalcolato, servizio live).
@@ -54,10 +77,12 @@ Due punti importanti:
   non l'id. Il codice fa un lookup in sola lettura sulla tabella `strutture`
   del DW, dove il nome è univoco, per ottenere `id_struttura`.
   Il match è esatto: se un nome non è nel DW, la riga viene scritta con
-  `id_struttura` NULL e il run stampa un avviso. Nel demo succede per 37
-  recensioni con varianti del nome ("Riva del Lago", "Chalet Alpino Limone",
-  ...): è un finding di data quality da normalizzare nella vostra preparazione
-  dati e da riportare in `docs/report_analisi.md`.
+  `id_struttura` NULL e il run stampa un avviso. I nomi nel demo sono già
+  normalizzati (PR #14): il lookup risolve **270/270** recensioni. L'upsert
+  aggiorna anche `id_struttura` al rilancio, così una normalizzazione successiva
+  sanifica le righe già scritte (il finding storico delle 37 varianti è risolto).
+  Il lookup resta esatto (non usa la mappa alias della pipeline): un futuro nome
+  variante non normalizzato produrrebbe ancora NULL.
 
 ## Prima di iniziare
 

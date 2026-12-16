@@ -52,6 +52,19 @@ recensioni: {
   voto_10: "NUMERIC(3,1) — NULL = solo testo"
   piattaforma: "VARCHAR(30)"
   testo: "TEXT"
+  sentiment: "positivo | neutro | negativo"
+  sentiment_confidenza: "NUMERIC(4,3)"
+  sentiment_metodo: "VARCHAR(20)"
+}
+
+recensioni_motivi: {
+  shape: sql_table
+  id_recensione: "VARCHAR(40)" {constraint: "PK, FK"}
+  n_motivo: "SMALLINT" {constraint: PK}
+  categoria: "VARCHAR(40)"
+  sentiment: "VARCHAR(10)"
+  score_categoria: "NUMERIC(4,3)"
+  citazione: "TEXT"
 }
 
 scarti: {
@@ -63,11 +76,32 @@ scarti: {
   raw_record: "JSONB"
 }
 
+buby_travel_ai: "Schema AI — buby_travel_ai (team DA, separato dal DW)" {
+  style.fill: "#dbeafe"
+  style.stroke: "#2563eb"
+  testi_classificati: {
+    shape: sql_table
+    id_testo: "TEXT — 'rec:…' / 'req:…'" {constraint: PK}
+    tipo: "recensione | richiesta"
+    id_struttura: "CHAR(3) — FK lookup strutture"
+    titolo: "TEXT"
+    testo: "TEXT"
+    ricevuto_il: "DATE"
+    sentiment: "positivo | neutro | negativo"
+    urgenza: "SMALLINT 0-2 (regole keyword)"
+    categoria: "TEXT — dominante dai motivi"
+    confidence: "JSONB"
+    classificatore: "sentiment-reale | mock | jev-…"
+    fonte: "servizio | modello locale | precalcolato"
+  }
+}
+
 camere.id_struttura -> strutture.id_struttura: "FK"
 prenotazioni.id_struttura -> camere.id_struttura: "FK (id_struttura, tipologia)"
 occupazione_giornaliera.id_struttura -> strutture.id_struttura: "FK"
 recensioni.id_prenotazione -> prenotazioni.id_prenotazione: "FK"
+recensioni_motivi.id_recensione -> recensioni.id_recensione: "FK"
 
-note: "Da sapere:\n· scarti = righe scartate dalla pipeline, con il record originale in JSONB\n· v_recensioni = vista recensioni + struttura/camera, usata dall'API\n· altre tabelle: aree, paesi, trattamenti, canali, promozioni,\n  listino, stagionalita, eventi — DDL completo in pipeline/config.py" {
+note: "Da sapere:\n· scarti = righe scartate dalla pipeline, con il record originale in JSONB\n· v_recensioni = vista recensioni + struttura/camera, usata dall'API (include sentiment)\n· recensioni_motivi = un motivo (categoria) per riga di recensione; alimenta il breakdown sentiment\n· buby_travel_ai.testi_classificati = triage AI (recensioni + email), scritto da ai/classifica.py,\n  letto in sola lettura dall'endpoint guest-requests; id_struttura è un lookup, non FK enforced\n· altre tabelle: aree, paesi, trattamenti, canali, promozioni,\n  listino, stagionalita, eventi — DDL completo in pipeline/config.py" {
   shape: text
 }

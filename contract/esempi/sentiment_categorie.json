@@ -1,0 +1,132 @@
+[
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "posizione",
+    "citazioni": 51,
+    "positive": 25,
+    "neutre": 22,
+    "negative": 4,
+    "pct_positive": 49.0
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "esperienza complessiva",
+    "citazioni": 35,
+    "positive": 18,
+    "neutre": 14,
+    "negative": 3,
+    "pct_positive": 51.4
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "colazione e ristorante",
+    "citazioni": 29,
+    "positive": 26,
+    "neutre": 1,
+    "negative": 2,
+    "pct_positive": 89.7
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "pulizia",
+    "citazioni": 29,
+    "positive": 25,
+    "neutre": 0,
+    "negative": 4,
+    "pct_positive": 86.2
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "personale e servizio",
+    "citazioni": 28,
+    "positive": 27,
+    "neutre": 0,
+    "negative": 1,
+    "pct_positive": 96.4
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "altro",
+    "citazioni": 23,
+    "positive": 23,
+    "neutre": 0,
+    "negative": 0,
+    "pct_positive": 100.0
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "comfort camera",
+    "citazioni": 20,
+    "positive": 18,
+    "neutre": 0,
+    "negative": 2,
+    "pct_positive": 90.0
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "rumore",
+    "citazioni": 13,
+    "positive": 7,
+    "neutre": 0,
+    "negative": 6,
+    "pct_positive": 53.8
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "camera",
+    "citazioni": 12,
+    "positive": 9,
+    "neutre": 3,
+    "negative": 0,
+    "pct_positive": 75.0
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "prezzo",
+    "citazioni": 12,
+    "positive": 9,
+    "neutre": 0,
+    "negative": 3,
+    "pct_positive": 75.0
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "wi-fi e internet",
+    "citazioni": 11,
+    "positive": 8,
+    "neutre": 3,
+    "negative": 0,
+    "pct_positive": 72.7
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "check-in e reception",
+    "citazioni": 8,
+    "positive": 0,
+    "neutre": 8,
+    "negative": 0,
+    "pct_positive": 0.0
+  },
+  {
+    "id_struttura": "S01",
+    "struttura": "Hotel Riva del Lago",
+    "categoria": "piscina e relax",
+    "citazioni": 7,
+    "positive": 5,
+    "neutre": 0,
+    "negative": 2,
+    "pct_positive": 71.4
+  }
+]

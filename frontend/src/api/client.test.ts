@@ -115,6 +115,43 @@ describe("api client (buby-travel)", () => {
   });
 });
 
+describe("getSentimentCategorie (B4)", () => {
+  const mkCat = (id: string, categoria: string, cit: number, pos: number) => ({
+    id_struttura: id,
+    struttura: `Hotel ${id}`,
+    categoria,
+    citazioni: cit,
+    positive: pos,
+    neutre: cit - pos,
+    negative: 0,
+    pct_positive: (100 * pos) / cit,
+  });
+
+  it("scope struttura singola → passa struttura_id e restituisce le righe", async () => {
+    const rows = [mkCat("S01", "posizione", 10, 6)];
+    const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse(rows));
+    vi.stubGlobal("fetch", fetchMock);
+    const { getSentimentCategorie } = await freshClient();
+    const res = await getSentimentCategorie({ scope: "S01" });
+    expect(fetchMock.mock.calls[0][0]).toContain("struttura_id=S01");
+    expect(res).toEqual(rows);
+  });
+
+  it("scope area:lago → scarica tutto e filtra S01/S02/S03 lato client", async () => {
+    const rows = [
+      mkCat("S01", "posizione", 10, 6),
+      mkCat("S04", "pulizia", 8, 4),
+      mkCat("S02", "colazione", 5, 3),
+    ];
+    const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse(rows));
+    vi.stubGlobal("fetch", fetchMock);
+    const { getSentimentCategorie } = await freshClient();
+    const res = await getSentimentCategorie({ scope: "area:lago" });
+    expect(fetchMock.mock.calls[0][0]).not.toContain("struttura_id=");
+    expect(res.map((r) => r.id_struttura)).toEqual(["S01", "S02"]);
+  });
+});
+
 describe("PR #8 review fixes", () => {
   it("login — backend giù (proxy 500) → fallback demo, non errore", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse({ detail: "Internal Server Error" }, 500));
