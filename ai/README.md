@@ -25,6 +25,11 @@
 > merge dei due file (`pipeline/fonte_sentiment.py`: servizio live → torch →
 > precalcolato); i mancanti vanno conteggiati e riportati (oggi **0**).
 >
+> **Nota demo (18 dic):** lo Space free `cpu-basic` può dormire (già successo una
+> volta: `/salute` non-JSON). **Non rilanciare `ai/classifica.py` live durante la
+> demo**: il DB è già popolato (300 righe) e il precalcolato offline copre il resto.
+> La demo legge il DB, non ricalcola.
+>
 > Il tutorial qui sotto resta la **guida didattica** (percorso mock → Jev) che
 > spiega come è fatto il codice. La **sentiment analysis** delle recensioni è il
 > componente di analisi del testo di riferimento: vedi
