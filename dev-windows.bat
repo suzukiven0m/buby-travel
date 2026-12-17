@@ -42,10 +42,34 @@ if (-not (InAscolto 5432)) {
 }
 
 # venv python (su Windows il python sta in Scripts, non in bin)
+# se manca lo creo; se backend/requirements.txt è cambiato dopo un pull reinstallo i pacchetti
 $python = Join-Path $root ".venv\Scripts\python.exe"
+$reqInstallati = Join-Path $root ".venv\.requisiti-installati"
+$usaUv = [bool](Get-Command uv -ErrorAction SilentlyContinue)
 if (-not (Test-Path $python)) {
-    Write-Host "ERRORE: venv mancante. Crealo con: uv venv; uv pip install -r backend/requirements.txt" -ForegroundColor Red
-    exit 1
+    Write-Host "venv mancante, lo creo..."
+    if ($usaUv) {
+        uv venv .venv
+    } elseif (Get-Command py -ErrorAction SilentlyContinue) {
+        py -3 -m venv .venv
+    } elseif (Get-Command python -ErrorAction SilentlyContinue) {
+        python -m venv .venv
+    }
+    if (-not (Test-Path $python)) {
+        Write-Host "ERRORE: non riesco a creare il venv. Installa Python 3 da python.org e riprova." -ForegroundColor Red
+        exit 1
+    }
+}
+if (-not (Test-Path $reqInstallati) -or
+    (Get-Item "backend\requirements.txt").LastWriteTime -gt (Get-Item $reqInstallati).LastWriteTime) {
+    Write-Host "Installo i pacchetti del backend..."
+    if ($usaUv) {
+        uv pip install --python $python -r backend\requirements.txt
+    } else {
+        & $python -m pip install -r backend\requirements.txt
+    }
+    if ($LASTEXITCODE -ne 0) { exit 1 }
+    New-Item -ItemType File -Force $reqInstallati | Out-Null
 }
 
 if (-not (Test-Path "backend\.env")) {
