@@ -1,31 +1,31 @@
-id_richiesta,titolo,testo,lingua,ricevuto_il
-REQ-0001,Rimborso urgente,"La camera era sporca e il bagno aveva muffa. Chiedo il rimborso subito, è inaccettabile.",it,2025-06-02
-REQ-0002,Info prezzo weekend,Vorrei sapere il prezzo per due notti in camera doppia nel weekend del 20 agosto.,it,2025-06-03
-REQ-0003,Soggiorno splendido,"Staff gentilissimo e vista mozzafiato sul lago. Torneremo sicuramente, grazie di tutto.",it,2025-06-04
-REQ-0004,Arrivo tardi,Il nostro volo arriva alle 23. Per favore confermate che il check-in notturno è possibile.,it,2025-06-05
-REQ-0005,Rumore notturno,"Non abbiamo dormito per il rumore in corridoio. Per favore rispondete, vorremmo un cambio camera.",it,2025-06-06
-REQ-0006,Parcheggio,"Il parcheggio è incluso nella tariffa? Abbiamo un'auto grande, serve un posto coperto.",it,2025-06-07
-REQ-0007,Colazione fredda,"La colazione era fredda e con poca scelta. Deluso, mi aspettavo di meglio.",it,2025-06-08
-REQ-0008,Sconto lungo soggiorno,Restiamo tre settimane: è previsto uno sconto sul prezzo totale?,it,2025-06-09
-REQ-0009,Vista incantevole,"La posizione è perfetta, a due passi dal centro e con una vista splendida. Ottimo soggiorno.",it,2025-06-10
-REQ-0010,Acqua calda assente,"Da due giorni non c'è acqua calda. Urgente: abbiamo bambini piccoli, intervenite subito.",it,2025-06-11
-REQ-0011,Lenzuola da cambiare,I lenzuola non erano puliti all'arrivo. Segnalo il problema per la pulizia.,it,2025-06-12
-REQ-0012,Domanda spiaggia,La spiaggia convenzionata è lontana? Vorrei informazioni per organizzare le giornate.,it,2025-06-13
-REQ-0013,Wifi lento,"Il wifi non funzionava in camera. Servizio da rivedere, peccato perché il resto era ottimo.",it,2025-06-14
-REQ-0014,Grazie mille,Accoglienza eccellente e personale disponibile. Consiglio questo hotel a tutti.,it,2025-06-15
-REQ-0015,Conferma prenotazione,Potete confermare la prenotazione di settembre? Restiamo in attesa di una vostra risposta.,it,2025-06-16
-REQ-0016,Riscaldamento rotto,"Il riscaldamento era rotto e la camera fredda. Pessima esperienza, mai più.",it,2025-06-17
-REQ-0017,Tariffa bambini,I bambini pagano la tariffa intera? Vorrei capire il costo finale per la famiglia.,it,2025-06-18
-REQ-0018,Spa chiusa,"La spa era chiusa senza avviso. Deluso, avevamo scelto l'hotel proprio per quello.",it,2025-06-19
-REQ-0019,Check-out posticipato,Possiamo fare il check-out alle 14 invece che alle 10? Partiamo nel pomeriggio.,it,2025-06-20
-REQ-0020,Camera meravigliosa,"Camera pulitissima e balcone fantastico. Soggiorno perfetto, complimenti allo staff.",it,2025-06-21
-REQ-0021,Reclamo prenotazione persa,"All'arrivo la prenotazione non risultava. Vergogna, abbiamo aspettato un'ora. Chiedo un rimborso.",it,2025-06-22
-REQ-0022,Navetta aeroporto,C'è una navetta dall'aeroporto? Quanto costa e con che frequenza passa?,it,2025-06-23
-REQ-0023,Animali ammessi,Possiamo portare un cane di taglia piccola? Vorrei informazioni prima di prenotare.,it,2025-06-24
-REQ-0024,Rumore lavori,"Lavori edili dalle 7 del mattino, impossibile riposare. Inaccettabile, segnalate subito il problema.",it,2025-06-25
-REQ-0025,Colazione superba,"Colazione superba e personale attento. Una vacanza meravigliosa, torneremo.",it,2025-06-26
-REQ-0026,Fattura,"Potete inviare la fattura del soggiorno? Serve per la nostra contabilità, appena possibile.",it,2025-06-27
-REQ-0027,Letto scomodo,"Il materasso era scomodo e abbiamo dormito male. Peccato, la posizione era ottima.",it,2025-06-28
-REQ-0028,Prezzo troppo alto,Il prezzo pagato era troppo alto rispetto ai servizi offerti. Chiedo un partial rimborso.,it,2025-06-29
-REQ-0029,Escursioni consigliate,Quali escursioni consigliate in zona? Vorremmo organizzare qualcosa per questa settimana.,it,2025-06-30
-REQ-0030,Tutto impeccabile,"Pulizia impeccabile, cena eccellente e staff accogliente. Grazie, soggiorno bellissimo.",it,2025-07-01
+id_richiesta,titolo,testo,lingua,ricevuto_il,struttura
+REQ-0001,Rimborso urgente,"La camera era sporca e il bagno aveva muffa. Chiedo il rimborso subito, è inaccettabile.",it,2025-06-02,Hotel Belvedere
+REQ-0002,Info prezzo weekend,Vorrei sapere il prezzo per due notti in camera doppia nel weekend del 20 agosto.,it,2025-06-03,Hotel Riva del Lago
+REQ-0003,Soggiorno splendido,"Staff gentilissimo e vista mozzafiato sul lago. Torneremo sicuramente, grazie di tutto.",it,2025-06-04,Hotel Riva del Lago
+REQ-0004,Arrivo tardi,Il nostro volo arriva alle 23. Per favore confermate che il check-in notturno è possibile.,it,2025-06-05,Hotel Cime Bianche
+REQ-0005,Rumore notturno,"Non abbiamo dormito per il rumore in corridoio. Per favore rispondete, vorremmo un cambio camera.",it,2025-06-06,Hotel Belvedere
+REQ-0006,Parcheggio,"Il parcheggio è incluso nella tariffa? Abbiamo un'auto grande, serve un posto coperto.",it,2025-06-07,Chalet Alpino
+REQ-0007,Colazione fredda,"La colazione era fredda e con poca scelta. Deluso, mi aspettavo di meglio.",it,2025-06-08,Residence Le Palme
+REQ-0008,Sconto lungo soggiorno,Restiamo tre settimane: è previsto uno sconto sul prezzo totale?,it,2025-06-09,Hotel Monte Rosa
+REQ-0009,Vista incantevole,"La posizione è perfetta, a due passi dal centro e con una vista splendida. Ottimo soggiorno.",it,2025-06-10,Residence Le Palme
+REQ-0010,Acqua calda assente,"Da due giorni non c'è acqua calda. Urgente: abbiamo bambini piccoli, intervenite subito.",it,2025-06-11,Hotel Belvedere
+REQ-0011,Lenzuola da cambiare,I lenzuola non erano puliti all'arrivo. Segnalo il problema per la pulizia.,it,2025-06-12,Hotel Riva del Lago
+REQ-0012,Domanda spiaggia,La spiaggia convenzionata è lontana? Vorrei informazioni per organizzare le giornate.,it,2025-06-13,Residence Le Palme
+REQ-0013,Wifi lento,"Il wifi non funzionava in camera. Servizio da rivedere, peccato perché il resto era ottimo.",it,2025-06-14,Hotel Cime Bianche
+REQ-0014,Grazie mille,Accoglienza eccellente e personale disponibile. Consiglio questo hotel a tutti.,it,2025-06-15,Chalet Alpino
+REQ-0015,Conferma prenotazione,Potete confermare la prenotazione di settembre? Restiamo in attesa di una vostra risposta.,it,2025-06-16,Hotel Monte Rosa
+REQ-0016,Riscaldamento rotto,"Il riscaldamento era rotto e la camera fredda. Pessima esperienza, mai più.",it,2025-06-17,Hotel Cime Bianche
+REQ-0017,Tariffa bambini,I bambini pagano la tariffa intera? Vorrei capire il costo finale per la famiglia.,it,2025-06-18,Hotel Riva del Lago
+REQ-0018,Spa chiusa,"La spa era chiusa senza avviso. Deluso, avevamo scelto l'hotel proprio per quello.",it,2025-06-19,Hotel Monte Rosa
+REQ-0019,Check-out posticipato,Possiamo fare il check-out alle 14 invece che alle 10? Partiamo nel pomeriggio.,it,2025-06-20,Hotel Belvedere
+REQ-0020,Camera meravigliosa,"Camera pulitissima e balcone fantastico. Soggiorno perfetto, complimenti allo staff.",it,2025-06-21,Chalet Alpino
+REQ-0021,Reclamo prenotazione persa,"All'arrivo la prenotazione non risultava. Vergogna, abbiamo aspettato un'ora. Chiedo un rimborso.",it,2025-06-22,Residence Le Palme
+REQ-0022,Navetta aeroporto,C'è una navetta dall'aeroporto? Quanto costa e con che frequenza passa?,it,2025-06-23,Hotel Riva del Lago
+REQ-0023,Animali ammessi,Possiamo portare un cane di taglia piccola? Vorrei informazioni prima di prenotare.,it,2025-06-24,Hotel Monte Rosa
+REQ-0024,Rumore lavori,"Lavori edili dalle 7 del mattino, impossibile riposare. Inaccettabile, segnalate subito il problema.",it,2025-06-25,Hotel Belvedere
+REQ-0025,Colazione superba,"Colazione superba e personale attento. Una vacanza meravigliosa, torneremo.",it,2025-06-26,Hotel Cime Bianche
+REQ-0026,Fattura,"Potete inviare la fattura del soggiorno? Serve per la nostra contabilità, appena possibile.",it,2025-06-27,Chalet Alpino
+REQ-0027,Letto scomodo,"Il materasso era scomodo e abbiamo dormito male. Peccato, la posizione era ottima.",it,2025-06-28,Residence Le Palme
+REQ-0028,Prezzo troppo alto,Il prezzo pagato era troppo alto rispetto ai servizi offerti. Chiedo un partial rimborso.,it,2025-06-29,Hotel Riva del Lago
+REQ-0029,Escursioni consigliate,Quali escursioni consigliate in zona? Vorremmo organizzare qualcosa per questa settimana.,it,2025-06-30,Hotel Cime Bianche
+REQ-0030,Tutto impeccabile,"Pulizia impeccabile, cena eccellente e staff accogliente. Grazie, soggiorno bellissimo.",it,2025-07-01,Chalet Alpino

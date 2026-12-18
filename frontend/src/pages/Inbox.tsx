@@ -11,53 +11,8 @@ import {
 } from "../components/Icons";
 import { ScopeSelect } from "../components/ScopeSelect";
 import { CANONICAL_STRUTTURE, getStrutturaNome } from "../data/properties";
+import { catMeta, categoryOptions } from "../lib/inboxFilters";
 import type { Session } from "../session";
-
-const CATEGORY_META: Record<
-  string,
-  {
-    label: string;
-    badge: string;
-    template: (prop: string) => string;
-  }
-> = {
-  pulizia: {
-    label: "Pulizia & Camera",
-    badge: "bg-rose-100 text-rose-800 border-rose-200",
-    template: (prop) =>
-      `Gentile Ospite,\nci scusiamo sinceramente per il disagio segnalato presso ${prop}. Il nostro team di struttura sta già intervenendo per risolvere la segnalazione nel minor tempo possibile. Restiamo a disposizione.`,
-  },
-  prezzo: {
-    label: "Prezzo & Fatturazione",
-    badge: "bg-indigo-100 text-indigo-800 border-indigo-200",
-    template: (prop) =>
-      `Gentile Ospite,\nin merito alla Sua richiesta amministrativa o tariffaria per ${prop}, il nostro ufficio è a disposizione per fornirLe il dettaglio completo entro 24 ore lavorative.`,
-  },
-  posizione: {
-    label: "Posizione & Dintorni",
-    badge: "bg-teal-100 text-teal-800 border-teal-200",
-    template: (prop) =>
-      `Gentile Ospite,\ngrazie per aver contattato ${prop}. Siamo lieti di condividere tutte le informazioni su accessi, sentieri, trasporti e punti di interesse nei dintorni.`,
-  },
-  servizi: {
-    label: "Servizi Struttura",
-    badge: "bg-sky-100 text-sky-800 border-sky-200",
-    template: (prop) =>
-      `Gentile Ospite,\ngrazie per aver scelto ${prop}. Confermiamo i dettagli relativi ai servizi richiesti e restiamo a disposizione per personalizzare al meglio il Suo soggiorno.`,
-  },
-  accoglienza: {
-    label: "Accoglienza & Check-in",
-    badge: "bg-amber-100 text-amber-800 border-amber-200",
-    template: (prop) =>
-      `Gentile Ospite,\nsaremo lieti di accogliere la Sua richiesta presso il ricevimento di ${prop} e abbiamo già informato lo staff per il Suo arrivo.`,
-  },
-  altro: {
-    label: "Altro",
-    badge: "bg-slate-100 text-slate-700 border-slate-200",
-    template: (prop) =>
-      `Gentile Ospite,\ngrazie per averci scritto in merito a ${prop}. Il nostro team La ricontatterà a breve con tutte le conferme necessarie.`,
-  },
-};
 
 function StatusBadge({ status }: { status: GuestRequest["status"] }) {
   const styles: Record<GuestRequest["status"], string> = {
@@ -123,6 +78,10 @@ export default function Inbox({
         if (!active) return;
         setItems(res.data);
         setIsDemoFallback(res.isDemoFallback);
+        // Tieni il filtro categoria se esiste ancora nel nuovo ambito, altrimenti azzeralo.
+        setCategoryFilter((prev) =>
+          prev && !res.data.some((r) => (r.category ?? "altro") === prev) ? "" : prev,
+        );
         setSelected((prev) => {
           if (!prev) return res.data[0] ?? null;
           return res.data.find((x) => x.id === prev.id) ?? res.data[0] ?? null;
@@ -187,7 +146,7 @@ export default function Inbox({
   function applySuggestedTemplate() {
     if (!selected) return;
     const propName = getStrutturaNome(selected.id_struttura, list);
-    const meta = CATEGORY_META[selected.category ?? "altro"] ?? CATEGORY_META.altro;
+    const meta = catMeta(selected.category);
     setEditDraft(meta.template(propName));
   }
 
@@ -251,9 +210,9 @@ export default function Inbox({
             className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium outline-none focus:border-teal-600 focus:bg-white"
           >
             <option value="">Tutte le categorie</option>
-            {Object.entries(CATEGORY_META).map(([k, m]) => (
+            {categoryOptions(items).map((k) => (
               <option key={k} value={k}>
-                {m.label}
+                {catMeta(k).label}
               </option>
             ))}
           </select>
@@ -272,6 +231,11 @@ export default function Inbox({
             />
           </div>
         </div>
+        {!isDemoFallback && (
+          <p className="w-full text-[11px] text-slate-500">
+            Il triage AI porta solo richieste nuove: bozze e inviate compaiono dopo la revisione qui.
+          </p>
+        )}
       </section>
 
       {listError && (
@@ -289,16 +253,18 @@ export default function Inbox({
             Richieste ospiti ({filteredItems.length})
           </div>
           <div className="max-h-[540px] divide-y divide-slate-100 overflow-y-auto">
-            {loading ? (
+            {loading && (
               <div className="p-6 text-center text-xs text-slate-400">Caricamento…</div>
-            ) : filteredItems.length === 0 ? (
+            )}
+            {!loading && filteredItems.length === 0 && (
               <div className="p-8 text-center text-xs text-slate-400">
                 Nessuna richiesta corrispondente ai filtri.
               </div>
-            ) : (
+            )}
+            {!loading &&
               filteredItems.map((r) => {
                 const active = selected?.id === r.id;
-                const cat = CATEGORY_META[r.category ?? "altro"] ?? CATEGORY_META.altro;
+                const cat = catMeta(r.category);
                 return (
                   <button
                     key={r.id}
@@ -326,18 +292,13 @@ export default function Inbox({
                     </div>
                   </button>
                 );
-              })
-            )}
+              })}
           </div>
         </section>
 
         {/* Dettaglio destra */}
         <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-7">
-          {!selected ? (
-            <div className="flex h-80 items-center justify-center text-xs text-slate-400">
-              Seleziona una richiesta dalla lista a sinistra.
-            </div>
-          ) : (
+          {selected ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div>
@@ -426,6 +387,10 @@ export default function Inbox({
                   Approva e Invia
                 </button>
               </div>
+            </div>
+          ) : (
+            <div className="flex h-80 items-center justify-center text-xs text-slate-400">
+              Seleziona una richiesta dalla lista a sinistra.
             </div>
           )}
         </section>
