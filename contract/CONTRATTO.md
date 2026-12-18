@@ -1,106 +1,97 @@
-# CONTRATTO DATI — Buby Travel
+# Contratto dati - Buby Travel
 
-> STATO: **BOZZA** — allineato allo schema reale della pipeline e all'API implementata
-> dal team Web. Da presentare al team Dati; congelamento previsto il **30 dicembre**
-> (termine concesso dal cliente, freeze SAL 1 posticipato).
-> Fonte di verità dello schema: DDL in `pipeline/config.py` (sezione `DDL_DW`).
+Stato: concordato tra i team. La conferma formale dei due team avviene al
+congelamento del 30 dicembre. Fino ad allora si modifica solo insieme.
 
-## 1. Tabelle (dati strutturati)
+## Cos'è
 
-Database PostgreSQL, schema **`buby_travel_dw`**. La pipeline Prefect (`pipeline/flow.py`)
-estrae dai 6 DB sorgente, pulisce e carica qui. Il backend legge in sola lettura.
+L'accordo tra il team Dati (DA) e il team Web (WSA) su quali dati esistono e su
+come il frontend li legge. La pipeline carica i dati nel database, l'API li
+espone, il frontend li mostra. Chi tocca una delle tre parti aggiorna questo
+documento insieme all'altro team.
+
+Fonte di verità dello schema: il DDL in `pipeline/config.py`.
+Il significato di ogni campo è nel [dizionario dati](../docs/dizionario_dati.md).
+
+## 1. Tabelle
+
+Database PostgreSQL, schema `buby_travel_dw`. Lo scrive solo la pipeline
+(`pipeline/flow.py`), che estrae dai 6 database sorgente, pulisce e carica.
+Il backend legge in sola lettura.
 
 | Tabella | Cosa contiene | Campi principali |
 |---------|---------------|------------------|
-| `aree`, `paesi`, `trattamenti`, `canali` | Dominio (lookup) | codici + descrizioni |
-| `strutture` | Le 6 strutture ricettive | `id_struttura` (S01…S06), `nome`, `area`, `localita`, `stelle`, `camere_totali` |
-| `periodi_apertura` | Apertura stagionale per struttura | `id_struttura`, `data_inizio`, `data_fine` |
-| `camere` | Tipologie di camera | `id_struttura`, `tipologia`, `n_camere`, `capienza_max` |
-| `stagionalita` | Fasce di stagione per area/anno | `area`, `anno`, `stagione`, `data_inizio`, `data_fine` |
+| `aree`, `paesi`, `trattamenti`, `canali` | Elenchi di riferimento (codici e nomi) | codici, descrizioni |
+| `strutture` | Le 6 strutture ricettive | `id_struttura` (S01-S06), `nome`, `area`, `comune`, `stelle`, `unita_totali` |
+| `periodi_apertura` | Quando apre ogni struttura, ogni anno | `id_struttura`, `inizio_mm_gg`, `fine_mm_gg` (formato MM-GG) |
+| `camere` | Tipologie di camera per struttura | `id_struttura`, `tipologia`, `n_unita`, `capienza_max` |
+| `stagionalita` | Fasce di stagione per area e anno | `area`, `anno`, `stagione`, `data_inizio`, `data_fine` |
 | `eventi` | Eventi sul territorio | `evento`, `area`, `data_inizio`, `data_fine` |
-| `promozioni`, `promozioni_canali` | Sconti e canali ammessi | `codice_promo`, `sconto_pct`, `canale` |
-| `listino` | Tariffe per struttura/tipologia/stagione | `id_struttura`, `tipologia`, `stagione`, `prezzo_notte_eur`, `data_inizio`, `data_fine` |
-| `prenotazioni` | ~13.882 righe demo | `id_prenotazione` (es. `S01-BT25-00001`), `id_struttura`, `tipologia`, `check_in`, `check_out`, `notti`, `canale`, `stato` (confermata/cancellata/no-show), `importo_totale_eur`, `prezzo_medio_notte_eur`, `lead_time_giorni`, `codice_paese`, flag outlier e `dq_flags` |
-| `occupazione_giornaliera` | ~2.778 righe demo | PK (`id_struttura`, `data`), `camere_disponibili`, `camere_occupate`, `ricavo_camere_eur`, `tasso_occupazione_pct`, `adr_eur`, `arrivi`, `partenze`, `ospiti_presenti` |
-| `recensioni` | Voti e testi (FK `id_prenotazione`) | `voto_10` (0–10, anche null), `voto_originale`, `piattaforma`, `titolo`, `testo`, `data_recensione`, `sentiment`, `sentiment_confidenza`, `sentiment_metodo`, `sentiment_frasi`, `sentiment_testo_intero`, `sentiment_concordano` (questi ultimi nullable: NULL se testo assente o analisi saltata) |
-| `v_recensioni` (vista) | Recensioni + soggiorno/struttura già joinati | colonne di `recensioni` + `id_struttura`, `struttura`, `tipologia`, `check_in`, `check_out`, `canale` |
-| `scarti`, `pipeline_logs`, `pipeline_runs` | Qualità e monitoraggio ETL | `motivo`, `raw_record`, `status`, contatori record |
-| `v_riepilogo_fonti` (vista) | Prenotazioni per fonte/struttura | `fonte`, `id_struttura`, `prenotazioni`, `prenotazioni_con_flag` |
-
-Per ogni campo: nome, tipo, significato, esempio → dizionario dati (`docs/dizionario_dati.md`,
-da completare dal team Dati sui nomi reali qui sopra).
-
-**Nota demo**: il DW demo contiene 270 recensioni (`pipeline/data/recensioni.csv` rigenerato
-nel formato nuovo da `pipeline/rigenera_recensioni.py`, ognuna collegata a una prenotazione
-reale) **con sentiment popolato**: senza torch il sentiment arriva dal file precalcolato
-`pipeline/data/sentiment_precalcolato.json` (su git, ~330 KB), quindi l'esecuzione demo è
-`SUCCESS`. `PARTIAL` solo se il precalcolato manca/è corto con policy `skip` (il sentiment già
-salvato non viene cancellato). Per ricalcolare col modello o col servizio: runbook in
-`pipeline/README.md` ("Provare il sentiment completo").
+| `promozioni`, `promozioni_canali` | Sconti e canali dove valgono | `codice_promo`, `sconto_pct`, `canale` |
+| `listino` | Prezzi per struttura, tipologia, stagione | `id_struttura`, `tipologia`, `stagione`, `tariffa_notte_bb_eur`, supplementi pensione, `data_inizio`, `data_fine` |
+| `prenotazioni` | Le prenotazioni (circa 13.900 nella demo) | `id_prenotazione`, `id_struttura`, `check_in`, `check_out`, `notti`, `canale`, `stato`, `importo_totale_eur`, `lead_time_giorni`, flag outlier e `dq_flags` |
+| `occupazione_giornaliera` | Giorno per giorno: camere e ricavi | `id_struttura`, `data`, `camere_disponibili`, `camere_occupate`, `ricavo_camere_eur`, `tasso_occupazione_pct`, `adr_eur`, `arrivi`, `partenze` |
+| `recensioni` | Voti e testi, collegati a una prenotazione | `voto_10` (0-10), `piattaforma`, `titolo`, `testo`, `data_recensione`, colonne `sentiment_*` (nulle se il testo manca o l'analisi è saltata) |
+| `recensioni_motivi` | Punti forti e deboli citati nelle recensioni | `id_recensione`, `categoria`, `sentiment`, `citazione` |
+| `scarti`, `pipeline_logs`, `pipeline_runs` | Qualità e monitoraggio della pipeline | `motivo`, `raw_record`, `status`, contatori |
+| `v_recensioni`, `v_sentiment_categorie`, `v_riepilogo_fonti` | Viste pronte: recensioni col soggiorno, sentiment per categoria, prenotazioni per fonte | derivate dalle tabelle sopra |
 
 ## 2. Formato di scambio
 
-- Sorgenti → pipeline: CSV (una riga = un record, intestazione con i nomi dei campi).
-- Testi elaborati: **JSONL** (una riga = un messaggio, oggetto JSON).
-- API → frontend: **JSON**, date ISO `AAAA-MM-GG`, testi UTF-8, importi in EUR (numero).
-- Liste operative paginate: `?page=1&page_size=50` (max 200) →
+- Sorgenti verso pipeline: CSV, una riga per record, intestazione coi nomi dei campi.
+- API verso frontend: JSON. Date in formato `AAAA-MM-GG`, testi UTF-8, importi in EUR.
+- Liste lunghe paginate: `?page=1&page_size=50` (massimo 200). Risposta:
   `{"totale": N, "page": 1, "page_size": 50, "risultati": [...]}`.
-- Filtri periodo sempre `dal`/`al` (inclusi), con validazione `dal <= al` (422 se invertiti).
+- Filtri di periodo sempre `dal` e `al`, estremi inclusi. Se `dal` è dopo `al`,
+  l'API risponde 422.
+- JSONL (una riga JSON per messaggio) solo per l'output del triage AI in
+  `data/enriched/`.
 
-## 3. API (come il frontend legge i dati)
+## 3. API
 
-Base URL dev: `http://localhost:8000`. Swagger: `/docs`. Tutte le risposte sono JSON;
-errori: 404 (non trovato), 422 (parametri non validi). Esempi reali in `esempi/`.
+Base URL in sviluppo: `http://localhost:8000`. Prova interattiva: `/docs`
+(Swagger, solo a server acceso). Risposte JSON. Errori: 404 non trovato,
+422 parametri non validi. Esempi di risposte reali in `esempi/`.
 
-### Anagrafiche
-
-| Endpoint | Parametri | Risposta |
-|----------|-----------|----------|
+| Endpoint | Parametri | Cosa restituisce |
+|----------|-----------|------------------|
 | `GET /api/strutture` | `area` | lista strutture |
-| `GET /api/strutture/{id_struttura}` | — | dettaglio + `camere` + `periodi_apertura` |
+| `GET /api/strutture/{id}` | | dettaglio con camere e periodi di apertura |
 | `GET /api/camere` | `struttura_id` | lista camere |
-| `GET /api/canali` | — | lista canali |
-| `GET /api/promozioni` | — | promozioni + `canali` ammessi |
-| `GET /api/listino` | `struttura_id`, `tipologia`, `dal`, `al` | tariffe sovrapposte al periodo |
-| `GET /api/stagionalita` | `area`, `anno` | fasce sovrapposte all'anno |
-| `GET /api/eventi` | `area`, `dal`, `al` | eventi sovrapposti al periodo |
+| `GET /api/canali` | | lista canali |
+| `GET /api/promozioni` | | promozioni con i canali ammessi |
+| `GET /api/listino` | `struttura_id`, `tipologia`, `dal`, `al` | tariffe nel periodo |
+| `GET /api/stagionalita` | `area`, `anno` | fasce di stagione dell'anno |
+| `GET /api/eventi` | `area`, `dal`, `al` | eventi nel periodo |
+| `GET /api/prenotazioni` | `struttura_id`, `dal`, `al` (su check-in), `stato`, `canale`, `tipologia`, `page`, `page_size` | pagina di prenotazioni ([esempio](esempi/prenotazioni.json)) |
+| `GET /api/prenotazioni/{id}` | | dettaglio con recensioni collegate |
+| `GET /api/recensioni` | `struttura_id`, `dal`, `al`, `piattaforma`, `voto_min`, `voto_max`, `page`, `page_size` | pagina di recensioni col sentiment ([esempio](esempi/recensioni.json)) |
+| `GET /api/recensioni/sentiment-categorie` | `struttura_id` | sentiment per categoria: citazioni, positive, neutre, negative ([esempio](esempi/sentiment_categorie.json)) |
+| `GET /api/recensioni/{id}` | | dettaglio recensione |
+| `GET /api/kpi/occupazione` | `struttura_id`, `dal`, `al`, `granularita=giorno\|mese` | tasso di occupazione, ADR, RevPAR, serie nel tempo ([esempio](esempi/kpi_occupazione.json)) |
+| `GET /api/kpi/reputazione` | `struttura_id`, `dal`, `al`, `granularita` | voto medio, fasce di voto, per piattaforma e struttura |
+| `GET /api/kpi/domanda` | `struttura_id`, `dal`, `al` | prenotazioni, cancellazioni, lead time, prezzo medio, mix canali/paesi/trattamenti |
+| `GET /api/monitoraggio/runs` | `limit` (default 10, max 100) | ultime esecuzioni della pipeline |
+| `GET /api/monitoraggio/scarti` | `tabella`, `fonte`, `page`, `page_size` | scarti per motivo e pagina di dettaglio |
+| `GET /api/monitoraggio/fonti` | | riepilogo prenotazioni per fonte e struttura |
+| `GET /api/health` | | stato di API e database |
+| `GET /api/guest-requests` | | richieste email dal triage AI: categoria, urgenza, bozza di risposta (null, sola lettura). Se lo schema AI manca risponde 404 e il frontend usa un fallback demo |
 
-### Prenotazioni e recensioni
+I KPI sono ponderati, non medie di medie: tasso = occupate totali / disponibili
+totali, ADR = ricavo totale / occupate totali, RevPAR = ricavo totale /
+disponibili totali. Il KPI domanda usa solo le prenotazioni non cancellate.
 
-| Endpoint | Parametri | Risposta |
-|----------|-----------|----------|
-| `GET /api/prenotazioni` | `struttura_id`, `dal`, `al` (su `check_in`), `stato`, `canale`, `tipologia`, `page`, `page_size` | pagina di prenotazioni → `esempi/prenotazioni.json` |
-| `GET /api/prenotazioni/{id_prenotazione}` | — | dettaglio + `recensioni` collegate |
-| `GET /api/recensioni` | `struttura_id`, `dal`, `al` (su `data_recensione`), `piattaforma`, `voto_min`, `voto_max`, `page`, `page_size` | pagina da `v_recensioni` (include i campi `sentiment_*`) → `esempi/recensioni.json` |
-| `GET /api/recensioni/sentiment-categorie` | `struttura_id` | breakdown per struttura/categoria da `v_sentiment_categorie`: `citazioni`, `positive`, `neutre`, `negative`, `pct_positive` → `esempi/sentiment_categorie.json` |
-| `GET /api/recensioni/{id_recensione}` | — | dettaglio recensione (include i campi `sentiment_*`) |
+## 4. Sentiment nella demo
 
-### KPI (aggregazioni ponderate)
+Il DW demo ha 270 recensioni con sentiment già popolato: senza torch la pipeline
+usa il file precalcolato `pipeline/data/sentiment_precalcolato.json`, quindi la
+demo gira senza modelli. Per ricalcolare col modello vero: runbook in
+`pipeline/README.md`, sezione "Provare il sentiment completo".
 
-| Endpoint | Parametri | Risposta |
-|----------|-----------|----------|
-| `GET /api/kpi/occupazione` | `struttura_id`, `dal`, `al`, `granularita=giorno\|mese` | `riepilogo` + `serie`: tasso = Σ occupate/Σ disponibili, ADR = Σ ricavo/Σ occupate, RevPAR = Σ ricavo/Σ disponibili → `esempi/kpi_occupazione.json` |
-| `GET /api/kpi/reputazione` | `struttura_id`, `dal`, `al`, `granularita` | `riepilogo` (voto medio), `fasce` (0-2…8-10), `per_piattaforma`, `per_struttura`, `serie` |
-| `GET /api/kpi/domanda` | `struttura_id`, `dal`, `al` (su `check_in`) | `riepilogo` (n. prenotazioni, tasso cancellazione, lead time, prezzo medio notte) + `mix_canale`, `mix_paese`, `mix_trattamento`. Importi/notti calcolati sulle non cancellate |
+## 5. Regole
 
-### Monitoraggio pipeline
-
-| Endpoint | Parametri | Risposta |
-|----------|-----------|----------|
-| `GET /api/monitoraggio/runs` | `limit` (default 10, max 100) | ultime esecuzioni da `pipeline_runs` |
-| `GET /api/monitoraggio/scarti` | `tabella`, `fonte`, `page`, `page_size` | `per_motivo` + pagina di scarti |
-| `GET /api/monitoraggio/fonti` | — | riepilogo per fonte/struttura da `v_riepilogo_fonti` |
-| `GET /api/health` | — | `{"status": "ok", "database": "up"}` |
-
-### Smart Inbox (triage AI, sola lettura)
-
-| Endpoint | Parametri | Risposta |
-|----------|-----------|----------|
-| `GET /api/guest-requests` | — | richieste email dal triage `buby_travel_ai.testi_classificati` (tipo='richiesta'): `category`, `urgenza`, `classificatore` ('sentiment-reale'), `draft_reply` (null, sola lettura). `id_struttura` è `""` per le richieste (email generiche, non legate a una struttura). Se lo schema AI manca → 404, il frontend usa un fallback demo etichettato |
-
-## 4. Regole
-
-- [x] Schema reale documentato (allineato al DDL della pipeline) — **da confermare dal team Dati**
-- [x] Almeno 2–3 file di esempio in `esempi/` (risposte reali del server)
-- [ ] Dizionario dati aggiornato in `docs/` (compito team Dati, sui nomi reali)
-- [ ] Congelamento al 30 dicembre (freeze SAL 1 posticipato dal cliente)
+- [x] Schema documentato e allineato al DDL della pipeline
+- [x] Esempi di risposte reali in `esempi/`
+- [x] Dizionario dati completato in `docs/dizionario_dati.md`
+- [ ] Congelamento il 30 dicembre (termine concesso dal cliente): da lì il
+      contratto si cambia solo con accordo dei due team

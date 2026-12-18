@@ -64,7 +64,10 @@ invalida e ricalcola i sentiment, anche le righe già salvate nei due file di ou
 
 ## Limiti noti
 
-- I numeri di accuratezza citati nei commenti del notebook vengono da set di verifica etichettati a mano
-  che non sono in questo repository: sono indicativi e non si possono rimisurare da qui.
-- Le uscite sono file locali (CSV/JSON). Il formato per il resto dell'app (database e JSONL previsti dalla
-  guida AI, categorie e campo urgenza) va ancora concordato con il team Web; l'export sarà un passo successivo.
+- I numeri di accuratezza citati nei commenti del notebook vengono da set di
+  verifica etichettati a mano che non sono in questo repository: sono indicativi
+  e non si possono rimisurare da qui.
+- Le uscite del notebook sono file locali (CSV/JSON). Il passaggio nel database
+  è già implementato altrove: la pipeline carica il sentiment nel DW
+  (`pipeline/sentiment.py`), il triage scrive la tabella AI e il JSONL
+  (`ai/classifica.py`).

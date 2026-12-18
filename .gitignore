@@ -1,10 +1,4 @@
-# Dati originali: possono essere grandi o riservati, non vanno su git.
-# Ognuno se li procura dal canale concordato col team.
-data/raw/*
-!data/raw/.gitkeep
-# Artefatti generati (clean/enriched): non vanno su git, si rigenerano con la pipeline/triage.
-data/clean/*
-!data/clean/.gitkeep
+# Output del triage AI: artefatto rigenerabile, non va su git.
 data/enriched/*
 !data/enriched/.gitkeep
 

@@ -21,23 +21,23 @@ utente: "Visitatore" {
   shape: person
 }
 
-frontend: "Frontend web — frontend/\nReact 19: dashboard, reputazione (sentiment),\nricerca, inbox (triage reale)" {
+frontend: "Frontend web · frontend/\nReact 19: dashboard, reputazione (sentiment),\nricerca, inbox (triage reale)" {
   class: wsa
 }
 
-backend: "Backend FastAPI — backend/app" {
+backend: "Backend FastAPI · backend/app" {
   class: wsa
   routers: "6 router, 21 endpoint in sola lettura\nanagrafiche · prenotazioni · recensioni · kpi\nmonitoraggio · guest-requests (triage AI)"
-  db: "db.py — pool psycopg2\ntransazioni read-only, timeout 15 s"
+  db: "db.py · pool psycopg2\ntransazioni read-only, timeout 15 s"
   routers -> db: "query SQL"
 }
 
-dw: "PostgreSQL — schema buby_travel_dw\n(container docker: buby-postgres)" {
+dw: "PostgreSQL · schema buby_travel_dw\n(container docker: buby-postgres)" {
   shape: cylinder
   class: condiviso
 }
 
-pipeline: "Pipeline Prefect — pipeline/\nflow.py: estrae, pulisce, carica\n+ sentiment recensioni (fonte_sentiment)" {
+pipeline: "Pipeline Prefect · pipeline/\nflow.py: estrae, pulisce, carica\n+ sentiment recensioni (fonte_sentiment)" {
   class: da
 }
 
@@ -51,16 +51,16 @@ contratto: "contract/CONTRATTO.md\nl'accordo tra i team su schema e formato" {
   class: condiviso
 }
 
-space: "HF Space sentiment — ai/space/\nDocker cpu-basic: FT v3 + base models\nGET /salute · POST /analizza (X-API-Key)" {
+space: "HF Space sentiment · ai/space/\nDocker cpu-basic: FT v3 + base models\nGET /salute · POST /analizza (X-API-Key)" {
   shape: cloud
   class: da
 }
 
-triage: "Triage AI — ai/classifica.py\nsentiment reale + urgenza (regole keyword)\n+ categoria dominante · batch idempotente" {
+triage: "Triage AI · ai/classifica.py\nsentiment reale + urgenza (regole keyword)\n+ categoria dominante · batch idempotente" {
   class: da
 }
 
-ai_dw: "PostgreSQL — schema buby_travel_ai\ntesti_classificati (270 recensioni + 30 email)" {
+ai_dw: "PostgreSQL · schema buby_travel_ai\ntesti_classificati (270 recensioni + 30 email)" {
   shape: cylinder
   class: da
 }
@@ -86,6 +86,6 @@ dw -> triage: "recensioni (CSV)\n+ lookup strutture"
 triage -> ai_dw: "upsert testi_classificati"
 backend -> ai_dw: "SQL sola lettura\n(guest-requests)"
 
-sentiment_note: "fonte_sentiment.py — priorità delle fonti:\n1· Space live (SENTIMENT_SERVICE_URL) → 2· torch locale → 3· precalcolato (offline)\nOffline: sentiment_precalcolato.json (270 recensioni)\n+ sentiment_precalcolato_email.json (30 email, dal batch via Space)" {
+sentiment_note: "fonte_sentiment.py · priorità delle fonti:\n1· Space live (SENTIMENT_SERVICE_URL) → 2· torch locale → 3· precalcolato (offline)\nOffline: sentiment_precalcolato.json (270 recensioni)\n+ sentiment_precalcolato_email.json (30 email, dal batch via Space)" {
   shape: text
 }

@@ -22,9 +22,9 @@ Space Docker che ospita il servizio sentiment della pipeline (`servizio_sentimen
 
 ## Configurazione (variabili/secret dello Space)
 
-- `SENTIMENT_SERVICE_KEY` — secret: chiave per `/analizza` (impostata da `deploy_space.py`).
-- `SENTIMENT_MODEL_FT=/app/modelli` — path assoluto del FT v3 nel container (git-lfs).
-- `HF_HOME=/app/hf_cache` — base models pre-baked a build time.
+- `SENTIMENT_SERVICE_KEY`: secret, chiave per `/analizza` (impostata da `deploy_space.py`).
+- `SENTIMENT_MODEL_FT=/app/modelli`: path assoluto del FT v3 nel container (git-lfs).
+- `HF_HOME=/app/hf_cache`: base models pre-baked a build time.
 
 ## Deploy
 
