@@ -21,14 +21,14 @@ export function DisclosuresModal({
       body: "Occupazione, ADR e RevPAR sono aggregati ponderati (Σ ricavo / Σ occupate o disponibili) su 2.778 record giornalieri e 13.882 prenotazioni caricate dalla pipeline Prefect.",
     },
     {
-      code: "Nota Demo · Recensioni",
-      title: "0 recensioni caricate nel DW demo attuale",
-      body: "Il backend espone già /api/recensioni e /api/kpi/reputazione; finché il team Dati non rigenera recensioni.csv con id_prenotazione, la sezione Reputazione mostra lo stato vuoto reale.",
+      code: "Recensioni · Sentiment",
+      title: "270 recensioni nel DW, 1.189 frammenti citati",
+      body: "Il voto 0-10 arriva dalla piattaforma e la pipeline lo normalizza; il badge positivo/neutro/negativo è il giudizio del modello sul testo (file precalcolato o Space HF). Reputazione apre sulla finestra estate 2025: 47 recensioni; allarga le date per vederle tutte.",
     },
     {
-      code: "HITL · Auth & Smart Inbox",
-      title: "Moduli in attesa d'integrazione backend",
-      body: "Login JWT e endpoint /api/guest-requests sono pronti lato Control Room: finché non vengono attivati sul backend, l'accesso e la coda Inbox usano una modalità demo locale sulle 6 strutture reali.",
+      code: "HITL · Smart Inbox",
+      title: "Triage AI live, login ancora demo",
+      body: "/api/guest-requests legge lo schema AI separato (300 testi classificati): se manca, la Inbox usa il fallback demo. Le bozze sono template per categoria, approvate da una persona. Il login JWT non ha ancora un endpoint backend: l'accesso resta in modalità demo locale.",
     },
   ];
 
@@ -84,7 +84,7 @@ export function DisclosuresModal({
 
         <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-3">
           <span className="text-xs text-slate-500">
-            6 strutture reali (S01–S06) · API read-only FastAPI + moduli futuri collega
+            6 strutture (S01–S06) · API FastAPI in sola lettura · il triage AI scrive solo nello schema buby_travel_ai
           </span>
           <button
             type="button"
