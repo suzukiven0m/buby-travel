@@ -82,7 +82,6 @@ p{max-width:65ch}
 
 .note{background:var(--rosa);border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1rem 1.25rem;font-weight:700;margin-top:1.5rem}
 .regola{background:var(--giallo);border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1.25rem;font-weight:800;font-size:1.1rem;margin:1.5rem 0}
-.scadenza{background:var(--nero);color:var(--giallo);border:3px solid var(--nero);box-shadow:6px 6px 0 var(--rosa);padding:1.25rem;font-weight:800;font-size:1.15rem;margin-top:1.5rem}
 
 .manca-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
 .manca{background:#fff;border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1.1rem}
@@ -124,13 +123,6 @@ footer{border-top:3px solid var(--nero);background:var(--nero);color:#fff;paddin
 .colonna.cond{background:#fef3c7}
 .colonna ul{list-style:none;margin:.5rem 0 0;padding:0;font-size:.95rem;font-weight:600}
 .colonna li{margin:.45rem 0}
-.passi{margin:1.5rem 0;padding:0;list-style:none;counter-reset:passo}
-.passi li{counter-increment:passo;background:#fff;border:3px solid var(--nero);box-shadow:5px 5px 0 var(--nero);padding:.7rem 1rem;margin:.7rem 0;font-weight:600;font-size:.95rem;overflow-wrap:anywhere}
-.passi li::before{content:counter(passo);display:inline-flex;align-items:center;justify-content:center;background:var(--nero);color:var(--giallo);width:1.7rem;height:1.7rem;font-weight:900;margin-right:.6rem}
-.passi li.ritorno{counter-increment:none;background:var(--rosa);font-weight:700}
-.passi li.ritorno::before{content:"←";color:var(--rosa)}
-.passi .dove{display:inline-block;border:2px solid var(--nero);background:var(--giallo);font-size:.7rem;font-weight:800;padding:0 .4rem;margin-right:.5rem;text-transform:uppercase}
-.passi code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;background:#eee;padding:0 .3rem}
 .scelte{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;margin:1.5rem 0}
 .scelta{background:#fff;border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1.1rem}
 .scelta:nth-child(3n+1){background:var(--giallo)}
@@ -297,19 +289,6 @@ footer{border-top:3px solid var(--nero);background:var(--nero);color:#fff;paddin
       <div class="colonna cond"><h3>Condiviso</h3><ul><li><b>contract/</b> CONTRATTO.md + esempi JSON</li><li><b>docs/</b> dizionario dati, architettura, stato</li><li><b>README.md</b> obiettivi e regole</li></ul></div>
     </div>
     <p class="regola">Regola d'oro: il contratto si cambia solo insieme. Dal 30 dicembre si congela.</p>
-    <ol class="passi">
-      <li><span class="dove">terminale</span> <code>git clone git@github.com:suzukiven0m/buby-travel.git</code> (solo la prima volta)</li>
-      <li><span class="dove">terminale</span> <code>git pull origin master</code>: parti sempre aggiornato</li>
-      <li><span class="dove">terminale</span> <code>git checkout -b feature/mio-lavoro</code>: un branch per attività</li>
-      <li><span class="dove">terminale</span> modifica i file nelle cartelle del tuo team</li>
-      <li><span class="dove">terminale</span> <code>git add . &amp;&amp; git commit -m "cosa ho fatto"</code></li>
-      <li><span class="dove">terminale</span> <code>git push -u origin feature/mio-lavoro</code></li>
-      <li><span class="dove">GitHub</span> apri una Pull Request verso master: descrivi cosa e perché</li>
-      <li><span class="dove">GitHub</span> l'altro team revisiona e commenta</li>
-      <li class="ritorno">Se la review chiede modifiche: torna al passo 4, commit extra sullo stesso branch, la PR si aggiorna da sola</li>
-      <li><span class="dove">GitHub</span> approvata → Merge pull request</li>
-      <li><span class="dove">terminale</span> <code>git checkout master &amp;&amp; git pull</code>: il tuo lavoro è nel branch principale</li>
-    </ol>
   </div>
 </section>
 
@@ -341,7 +320,6 @@ footer{border-top:3px solid var(--nero);background:var(--nero);color:#fff;paddin
       <div class="manca tilt-r"><span class="tag">QA</span><h3>Set di verifica</h3><p>20 testi etichettati a mano, soglia 80%: non ancora presenti.</p></div>
       <div class="manca tilt-l"><span class="tag">B10</span><h3>CI</h3><p>I test ci sono (19 + 28), ma si lanciano a mano.</p></div>
     </div>
-    <p class="scadenza">30 dicembre: il contratto si congela. Da lì si cambia solo insieme.</p>
   </div>
 </section>
 
