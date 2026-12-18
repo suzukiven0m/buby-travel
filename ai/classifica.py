@@ -78,7 +78,7 @@ def leggi_testi():
             testi.append({
                 "id_testo": "req:" + r["id_richiesta"],
                 "tipo": "richiesta",
-                "struttura_nome": None,
+                "struttura_nome": r.get("struttura") or None,
                 "titolo": r["titolo"],
                 "testo": r["testo"],
                 "lingua": r["lingua"] or "it",

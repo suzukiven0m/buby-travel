@@ -2,6 +2,8 @@
 
 Tutto deterministico: nessuna casualità, stesso output a ogni run.
 I testi sono inventati per la demo: nessun dato reale di ospiti.
+La colonna struttura è un'attribuzione fittizia coerente col testo (lago o montagna):
+serve ai filtri per struttura e area della smart inbox.
 """
 
 import csv
@@ -45,13 +47,28 @@ EMAIL = [
 ]
 
 
+# Struttura per ogni email, stesso ordine di EMAIL: nomi reali del DW.
+STRUTTURE = [
+    "Hotel Belvedere", "Hotel Riva del Lago", "Hotel Riva del Lago",
+    "Hotel Cime Bianche", "Hotel Belvedere", "Chalet Alpino",
+    "Residence Le Palme", "Hotel Monte Rosa", "Residence Le Palme",
+    "Hotel Belvedere", "Hotel Riva del Lago", "Residence Le Palme",
+    "Hotel Cime Bianche", "Chalet Alpino", "Hotel Monte Rosa",
+    "Hotel Cime Bianche", "Hotel Riva del Lago", "Hotel Monte Rosa",
+    "Hotel Belvedere", "Chalet Alpino", "Residence Le Palme",
+    "Hotel Riva del Lago", "Hotel Monte Rosa", "Hotel Belvedere",
+    "Hotel Cime Bianche", "Chalet Alpino", "Residence Le Palme",
+    "Hotel Riva del Lago", "Hotel Cime Bianche", "Chalet Alpino",
+]
+
+
 def main():
     out = BASE / "data" / "richieste_demo.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     inizio = date(2025, 6, 1)
     with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["id_richiesta", "titolo", "testo", "lingua", "ricevuto_il"])
+        w.writerow(["id_richiesta", "titolo", "testo", "lingua", "ricevuto_il", "struttura"])
         for i, (titolo, testo) in enumerate(EMAIL, start=1):
             w.writerow([
                 f"REQ-{i:04d}",
@@ -59,6 +76,7 @@ def main():
                 testo,
                 "it",
                 (inizio + timedelta(days=i)).isoformat(),
+                STRUTTURE[i - 1],
             ])
     print(f"{len(EMAIL)} email fittizie scritte in {out.relative_to(BASE)}")
 
