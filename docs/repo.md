@@ -1,7 +1,7 @@
 # Il repository e come collaborare
 
 Guida per chi non ha mai gestito un repo condiviso. Il repo è su GitHub:
-`github.com/suzukiven0m/buby-travel`, branch principale **`master`**.
+`github.com/suzukiven0m/buby-travel`, branch principale `master`.
 
 ## Chi tocca cosa
 
@@ -9,18 +9,19 @@ Guida per chi non ha mai gestito un repo condiviso. Il repo è su GitHub:
 
 | Cartella | Team | Cosa contiene |
 |----------|------|---------------|
-| `data/` | DA | raw/clean/enriched (segnaposto vuoti; dati reali in `pipeline/data/` → DW) |
+| `data/` | DA | enriched: output JSONL del triage (dati reali in `pipeline/data/` → DW) |
 | `pipeline/` | DA | ETL Prefect, database demo, CSV |
+| `ai/` | DA | triage AI e modello sentiment |
 | `docs/dizionario_dati.md` | DA | significato di ogni campo |
 | `backend/` | WSA | API FastAPI + test |
-| `frontend/` | WSA | interfaccia web React (Control Room: dashboard, reputazione, ricerca, inbox) |
-| `docs/api.md`, `docs/architettura.md` | WSA | documentazione API e architettura |
-| `contract/` | **insieme** | il patto su schema e formato dei dati |
-| `README.md`, `PROJECT_OBJECTIVES.md` | **insieme** | obiettivi e regole |
+| `frontend/` | WSA | interfaccia web React (dashboard, reputazione, ricerca, inbox) |
+| `docs/architettura.md` | WSA | com'è fatta l'app |
+| `contract/` | insieme | il patto su schema e formato dei dati |
+| `README.md`, `docs/` | insieme | obiettivi, regole, stato del progetto |
 
-**Regola d'oro:** ogni team lavora nelle proprie cartelle. Il contratto si
-cambia solo insieme, mai da soli: è il confine tra i due team. Se ti serve
-una modifica nella zona dell'altro team, se ne parla prima (issue o PR).
+Regola d'oro: ogni team lavora nelle proprie cartelle. Il contratto si
+cambia solo insieme, mai da soli. Se ti serve una modifica nella zona
+dell'altro team, se ne parla prima (issue o PR).
 
 ## Il flusso di lavoro: branch + Pull Request
 
@@ -53,17 +54,17 @@ git commit -m "cosa ho fatto"
 git push -u origin feature/mio-lavoro
 ```
 
-> **Se `git clone` (o `git push`) dà `Permission denied (publickey)`:** la tua
+> Se `git clone` (o `git push`) dà `Permission denied (publickey)`: la tua
 > chiave SSH non è caricata. O la carichi con `ssh-add ~/.ssh/id_ed25519`
 > (serve un ssh-agent attivo), oppure passi a HTTPS: `gh auth login`, poi
 > `git clone https://github.com/suzukiven0m/buby-travel.git`.
 
-7. Su GitHub: apri una **Pull Request** verso `master` e descrivi cosa hai
+7. Su GitHub: apri una Pull Request verso `master` e descrivi cosa hai
    fatto e perché.
-8. L'altro team **revisiona**: se chiede modifiche, fai commit extra sullo
-   stesso branch e push — la PR si aggiorna da sola.
-9. Quando è approvata: **Merge pull request** su GitHub.
-10. Sul tuo computer: `git checkout master && git pull` — il tuo lavoro (e
+8. L'altro team revisiona: se chiede modifiche, fai commit extra sullo
+   stesso branch e push. La PR si aggiorna da sola.
+9. Quando è approvata: Merge pull request su GitHub.
+10. Sul tuo computer: `git checkout master && git pull`. Il tuo lavoro (e
     quello degli altri) ora è nel branch principale.
 
 ## Diagrammi

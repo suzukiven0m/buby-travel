@@ -1,26 +1,23 @@
-# docs/ — La documentazione (consegna obbligatoria)
+# docs/ - La documentazione
 
-La documentazione è uno dei criteri di valutazione: va scritta **durante**
-il progetto, non tutta alla fine.
-
-## Cosa c'è qui (e cosa manca)
+Indice dei documenti del progetto. La documentazione è un criterio di
+valutazione: si scrive durante il progetto, non tutta alla fine.
 
 | File | Contenuto | Chi lo cura |
 |------|-----------|-------------|
-| `dizionario_dati.md` | Ogni campo: nome, tipo, significato, esempio (in completamento sui nomi reali del DW) | Team Dati |
-| `architettura.md` | Schema dell'app: componenti e come si parlano (con diagrammi D2) | Team Web |
-| `api.md` | Riferimento endpoint API + note KPI | Team Web |
-| `repo.md` | Mappa del repo e workflow git: branch + PR | Entrambi |
-| `struttura_analisi.md` | Schema delle analisi da mostrare nella Control Room | Team Dati |
-| `diagrams/` | Sorgenti D2 + SVG dei diagrammi, con mini guida per modificarli | Team Web |
-| [`ai/Sentiment_v1/README.md`](../ai/Sentiment_v1/README.md) | Pipeline sentiment delle recensioni (componente AI implementato) | Team Dati |
-| [`ai/README.md`](../ai/README.md) | Triage AI: mappa facile del componente (stato reale, come funziona, AI responsabile) | Team Dati |
+| `dizionario_dati.md` | ogni campo del database: tipo, significato, esempio | Team Dati |
+| `architettura.md` | com'è fatta l'app, con diagrammi | Team Web |
+| `report_stato_progetto.md` | una pagina: cosa funziona, cosa manca, scadenze | Entrambi |
+| `repo.md` | mappa del repo e workflow git (branch + PR) | Entrambi |
+| `diagrams/` | sorgenti D2 + SVG dei diagrammi, con mini guida | Team Web |
+| [`../contract/CONTRATTO.md`](../contract/CONTRATTO.md) | il patto sui dati e sulle API tra i team | Entrambi |
+| [`../ai/README.md`](../ai/README.md) | triage AI: come funziona e cosa manca | Team Dati |
+| [`../ai/Sentiment_v1/README.md`](../ai/Sentiment_v1/README.md) | notebook del modello sentiment | Team Dati |
 
-Da creare: `istruzioni_installazione.md` (avvio da zero — oggi le istruzioni sono in
-`backend/README.md`, `frontend/README.md`, `pipeline/README.md` e `dev.sh`) e
-`report_analisi.md` (risultati e limiti della AI).
+L'avvio da zero è nei README di `backend/`, `frontend/`, `pipeline/` e nello
+script `dev.sh`: non serve un documento in più.
 
 ## Regola
 
-Ogni volta che si aggiunge un campo o si cambia una scelta tecnica,
-si aggiorna il documento corrispondente. Bastano poche righe, ma subito.
+Ogni volta che si aggiunge un campo o si cambia una scelta tecnica, si
+aggiorna il documento corrispondente. Bastano poche righe, ma subito.

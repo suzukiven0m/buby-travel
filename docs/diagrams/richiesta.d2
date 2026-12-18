@@ -2,8 +2,8 @@
 shape: sequence_diagram
 
 browser: "Browser"
-router: "FastAPI — router kpi"
-pool: "db.py — pool connessioni"
+router: "FastAPI · router kpi"
+pool: "db.py · pool connessioni"
 pg: "PostgreSQL (buby_travel_dw)"
 
 browser -> router: "GET /api/kpi/occupazione?struttura_id=S01&dal=2025-06-01&al=2025-08-31"
@@ -13,4 +13,4 @@ pool -> pg: "SELECT ... date_trunc('mese', data) ... GROUP BY 1\n(sola lettura, 
 pg -> pool: "righe aggregate"
 pool -> router: "risultati, poi restituisce la connessione al pool"
 router -> router: "pydantic valida e serializza (KpiOccupazione)"
-router -> browser: "200 OK — JSON {riepilogo, serie}"
+router -> browser: "200 OK · JSON {riepilogo, serie}"

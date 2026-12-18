@@ -55,16 +55,16 @@ log: "log_execution\nSUCCESS · PARTIAL · ERROR" {
   class: da
 }
 
-space: "HF Space sentiment — ai/space/\nFT v3 + base models (POST /analizza)" {
+space: "HF Space sentiment · ai/space/\nFT v3 + base models (POST /analizza)" {
   shape: cloud
   class: da
 }
 
-sentiment: "Sentiment recensioni — fonte_sentiment.py\n1· Space live → 2· torch locale → 3· precalcolato (offline)\npopola recensioni.sentiment_* + recensioni_motivi" {
+sentiment: "Sentiment recensioni · fonte_sentiment.py\n1· Space live → 2· torch locale → 3· precalcolato (offline)\npopola recensioni.sentiment_* + recensioni_motivi" {
   class: da
 }
 
-dw: "PostgreSQL — buby_travel_dw" {
+dw: "PostgreSQL · buby_travel_dw" {
   class: condiviso
   tabelle: "tabelle dati\n(strutture, prenotazioni, occupazione, recensioni, ...)"
   scarti: "scarti\nrighe scartate + record originale (JSONB)"
