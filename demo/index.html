@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buby Travel · SAL 18 dicembre 2026</title>
+<meta name="description" content="Stato avanzamento lavori di Buby Travel: 6 strutture, un database, una web app. Demo del 18 dicembre 2026, team DA e WSA.">
+<style>
+:root{
+  --nero:#111;
+  --giallo:#ffd400;
+  --rosa:#ff6b9d;
+  --blu:#3b82f6;
+  --verde:#22c55e;
+  --crema:#fff8e7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--crema);
+  background-image:radial-gradient(rgba(17,17,17,.08) 1.5px,transparent 1.5px);
+  background-size:26px 26px;
+  color:var(--nero);
+  line-height:1.5;
+}
+.skip{position:absolute;left:-999px;top:0;background:var(--giallo);color:var(--nero);padding:.5rem 1rem;font-weight:800;z-index:20}
+.skip:focus{left:0}
+
+/* nav sticky */
+.nav{position:sticky;top:0;z-index:10;background:var(--nero);border-bottom:3px solid var(--nero)}
+.nav nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:1100px;margin:0 auto;padding:.5rem .75rem}
+.brand{color:var(--giallo);font-weight:900;letter-spacing:.06em;margin-right:.5rem}
+.nav a{color:#fff;text-decoration:none;font-weight:700;padding:.3rem .6rem;border:2px solid transparent}
+.nav a:hover{border-color:var(--giallo)}
+.nav a.target-current{background:var(--giallo);color:var(--nero);border-color:var(--giallo);text-decoration:underline}
+
+main{max-width:1100px;margin:0 auto;padding:0 1rem}
+section{padding:3rem 0;scroll-margin-top:4.5rem}
+section:focus{outline:none}
+
+h1{font-size:clamp(2.8rem,9vw,5.5rem);line-height:.95;margin:.2em 0;font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+h2{display:inline-block;font-size:clamp(1.5rem,4vw,2.2rem);font-weight:900;text-transform:uppercase;background:var(--giallo);border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:.15em .5em;margin:0 0 1.5rem;transform:rotate(-1deg)}
+h2.rosa{background:var(--rosa)}
+h2.blu{background:var(--blu);color:#fff}
+h2.verde{background:var(--verde)}
+h2.nero{background:var(--nero);color:var(--giallo)}
+h3{margin:0 0 .5rem;font-size:1.05rem;text-transform:uppercase;font-weight:900}
+p{max-width:65ch}
+.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.08em;background:var(--nero);color:var(--giallo);display:inline-block;padding:.2rem .7rem;margin:0}
+.lead{font-size:clamp(1.1rem,2.5vw,1.4rem);font-weight:600;max-width:50ch}
+
+.card{background:#fff;border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1.25rem}
+.tilt-l{transform:rotate(-.6deg)}
+.tilt-r{transform:rotate(.6deg)}
+
+.badge{display:inline-block;border:3px solid var(--nero);padding:.25rem .8rem;font-weight:800;box-shadow:4px 4px 0 var(--nero);background:#fff;margin:.25rem .5rem .25rem 0}
+.badge.da{background:var(--blu);color:#fff}
+.badge.wsa{background:var(--verde)}
+
+.numeri{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.1rem;margin-top:2rem}
+.numero{border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1rem;background:var(--giallo)}
+.numero:nth-child(2){background:var(--rosa)}
+.numero:nth-child(3){background:var(--blu);color:#fff}
+.numero:nth-child(4){background:var(--verde)}
+.numero:nth-child(6){background:var(--rosa)}
+.numero b{display:block;font-size:2.1rem;font-weight:900;line-height:1.1}
+.numero span{font-weight:700;font-size:.9rem}
+
+
+.fasi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.1rem;margin-top:1.5rem}
+.fase{background:#fff;border:3px solid var(--nero);box-shadow:5px 5px 0 var(--nero);padding:1rem}
+.fase b{display:inline-flex;align-items:center;justify-content:center;background:var(--nero);color:var(--giallo);width:2rem;height:2rem;font-size:1.1rem;font-weight:900;margin-bottom:.5rem}
+.fase h3{font-size:.95rem}
+.fase p{margin:0;font-size:.9rem}
+
+.tre{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.1rem;margin:1.5rem 0}
+.tre .card:nth-child(1){background:var(--giallo)}
+.tre .card:nth-child(2){background:#fff}
+.tre .card:nth-child(3){background:var(--verde)}
+.tre p{margin:0;font-size:.95rem}
+
+.note{background:var(--rosa);border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1rem 1.25rem;font-weight:700;margin-top:1.5rem}
+.regola{background:var(--giallo);border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1.25rem;font-weight:800;font-size:1.1rem;margin:1.5rem 0}
+
+.manca-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
+.manca{background:#fff;border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1.1rem}
+.manca p{margin:0;font-size:.95rem}
+.tag{display:inline-block;background:var(--nero);color:#fff;font-weight:800;font-size:.75rem;padding:.1rem .5rem;margin-bottom:.5rem}
+
+.btn{display:inline-block;border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:.65rem 1.2rem;font-weight:900;text-decoration:none;color:var(--nero);background:var(--giallo);text-transform:uppercase;margin:.4rem .8rem .4rem 0}
+.btn:hover{transform:translate(2px,2px);box-shadow:4px 4px 0 var(--nero)}
+.btn.nero{background:var(--nero);color:var(--giallo)}
+.cmd{display:inline-block;background:var(--nero);color:var(--giallo);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;padding:.5rem 1rem;border:3px solid var(--nero);box-shadow:4px 4px 0 var(--rosa);font-size:1.1rem;margin:.5rem 0}
+.piccolo{font-size:.85rem;font-weight:600}
+.link-riga{margin-top:1.5rem;font-weight:700}
+.link-riga a{color:var(--nero)}
+
+footer{border-top:3px solid var(--nero);background:var(--nero);color:#fff;padding:1.5rem 1rem;text-align:center;font-weight:600;margin-top:3rem}
+
+/* diagrammi HTML: riquadri e frecce, leggibili a ogni larghezza */
+.flow{list-style:none;margin:1.5rem 0;padding:0}
+.flow .in{display:block;text-align:center;font-weight:800;font-size:.95rem;padding:.35rem 0}
+.flow .box{background:#fff;border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:.9rem 1.1rem;font-weight:800;overflow-wrap:anywhere}
+.flow .box small{display:block;font-weight:600;font-size:.9rem;margin-top:.2rem}
+.flow .box.da{background:#dbeafe}
+.flow .box.wsa{background:#dcfce7}
+.flow .box.cond{background:#fef3c7}
+.tabelle{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2rem;margin:1.5rem 0;padding:0;list-style:none}
+.tabella{background:#fff;border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1rem;overflow-wrap:anywhere}
+.tabella h3{font-size:.95rem}
+.tabella ul{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem;font-weight:600}
+.tabella li{margin:.2rem 0}
+.tabella.ai{background:#dbeafe}
+.tabella.centro{background:var(--giallo)}
+.chiave{display:inline-block;background:var(--nero);color:var(--giallo);font-size:.7rem;font-weight:800;padding:0 .35rem;margin-right:.3rem}
+.rel{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;padding:0;list-style:none}
+.rel li{border:2px solid var(--nero);background:#fff;padding:.2rem .6rem;font-weight:700;font-size:.9rem}
+.colonne{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;margin:1.5rem 0}
+.colonna{border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1rem;background:#fff}
+.colonna.da{background:#dbeafe}
+.colonna.wsa{background:#dcfce7}
+.colonna.cond{background:#fef3c7}
+.colonna ul{list-style:none;margin:.5rem 0 0;padding:0;font-size:.95rem;font-weight:600}
+.colonna li{margin:.45rem 0}
+.scelte{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;margin:1.5rem 0}
+.scelta{background:#fff;border:3px solid var(--nero);box-shadow:6px 6px 0 var(--nero);padding:1.1rem}
+.scelta:nth-child(3n+1){background:var(--giallo)}
+.scelta:nth-child(3n){background:var(--verde)}
+.scelta p{margin:0;font-size:.95rem}
+.scelta .fonte{margin-top:.6rem;font-size:.8rem;font-weight:700}
+.scelta .fonte a{color:var(--nero)}
+
+/* reveal: solo decorativo, doppio gate (motion ok + scroll-driven supportato) */
+@media (prefers-reduced-motion: no-preference){
+  html{scroll-behavior:smooth}
+  @supports ((animation-timeline: view()) and (animation-range: entry)){
+    @keyframes rise{
+      from{opacity:0;translate:0 24px}
+      to{opacity:1;translate:0 0}
+    }
+    .reveal{animation:rise auto linear both;animation-timeline:view();animation-range:entry 0% entry 50%}
+  }
+}
+@media (max-width:640px){
+  .nav a{padding:.25rem .45rem;font-size:.85rem}
+  section{padding:2rem 0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenuto">Salta al contenuto</a>
+
+<header class="nav">
+  <nav aria-label="Sezioni della pagina">
+    <span class="brand">BUBY</span>
+    <a href="#inizio">Inizio</a>
+    <a href="#architettura">Architettura</a>
+    <a href="#dati">Dati</a>
+    <a href="#ai">AI</a>
+    <a href="#schema">Schema</a>
+    <a href="#team">Team</a>
+    <a href="#scelte">Scelte</a>
+    <a href="#manca">Cosa manca</a>
+    <a href="#prova">Prova tu</a>
+  </nav>
+</header>
+
+<main id="contenuto">
+
+<section id="inizio" tabindex="-1">
+  <p class="kicker">Stato avanzamento lavori · 18 dicembre 2026</p>
+  <h1>Buby<br>Travel</h1>
+  <p class="lead">Sei strutture, un database, una web app. I dati veri entrano, l'API li legge, l'app li mostra.</p>
+  <p>
+    <span class="badge da">Team DA · dati e AI</span>
+    <span class="badge wsa">Team WSA · API e web</span>
+  </p>
+  <div class="numeri">
+    <div class="numero tilt-l"><b>18.064</b><span>righe lette dalle fonti</span></div>
+    <div class="numero tilt-r"><b>13.882</b><span>prenotazioni nel database</span></div>
+    <div class="numero tilt-l"><b>270</b><span>recensioni col sentiment</span></div>
+    <div class="numero tilt-r"><b>21</b><span>endpoint in sola lettura</span></div>
+    <div class="numero tilt-l"><b>4</b><span>pagine web</span></div>
+    <div class="numero tilt-r"><b>19 + 28</b><span>test verdi, API e web</span></div>
+  </div>
+</section>
+
+<section id="architettura" tabindex="-1">
+  <div class="reveal">
+    <h2>Architettura</h2>
+    <p>Tre pezzi, un giro solo: i dati finiscono nel database, l'API li legge, la web app li mostra. In demo nessuno scrive: è tutto in sola lettura.</p>
+    <p>
+      <span class="badge">PostgreSQL · database</span>
+      <span class="badge">FastAPI · API</span>
+      <span class="badge">React · web app</span>
+    </p>
+        <ol class="flow">
+      <li><div class="box">Visitatore<small>apre il sito</small></div></li>
+      <li><span class="in">↓ usa il sito</span><div class="box wsa">Frontend web · React<small>dashboard, ricerca, reputazione, inbox</small></div></li>
+      <li><span class="in">↓ HTTP + JSON</span><div class="box wsa">API FastAPI · 21 endpoint<small>sola lettura, timeout 15 secondi</small></div></li>
+      <li><span class="in">↓ SQL in sola lettura</span><div class="box cond">PostgreSQL · buby_travel_dw<small>dati puliti, scarti, log delle esecuzioni</small></div></li>
+    </ol>
+    <div class="tre">
+      <div class="card tilt-l"><h3>Pipeline · team DA</h3><p>Legge i 6 database sorgente, pulisce e carica nel DW. È l'unica che scrive lì.</p></div>
+      <div class="card tilt-r"><h3>Triage AI · team DA</h3><p>Classifica recensioni ed email e scrive solo nello schema AI separato.</p></div>
+      <div class="card tilt-l"><h3>Space HF · team DA</h3><p>Il modello sentiment, chiamato da pipeline e triage con POST /analizza.</p></div>
+    </div>
+    <p class="note">Il contratto (CONTRATTO.md) dice alla pipeline cosa produrre e all'API cosa aspettarsi.</p>
+    <h3>Una richiesta API, passo per passo</h3>
+    <ol class="flow">
+      <li><div class="box">Browser<small>GET /api/kpi/occupazione?struttura_id=S01&amp;dal=2025-06-01&amp;al=2025-08-31</small></div></li>
+      <li><span class="in">↓</span><div class="box wsa">Router FastAPI<small>valida i parametri: date invertite = errore 422</small></div></li>
+      <li><span class="in">↓ prende una connessione</span><div class="box wsa">Pool db.py<small>presta una connessione, poi la riprende</small></div></li>
+      <li><span class="in">↓ SELECT in sola lettura</span><div class="box cond">PostgreSQL<small>aggrega per mese, timeout 15 secondi</small></div></li>
+      <li><span class="in">↓ righe aggregate</span><div class="box wsa">Pydantic<small>valida e serializza la risposta</small></div></li>
+      <li><span class="in">↓ 200 OK</span><div class="box">Browser<small>JSON {riepilogo, serie}</small></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="dati" tabindex="-1">
+  <div class="reveal">
+    <h2 class="rosa">Il viaggio dei dati</h2>
+    <p>Sei fonti diverse, un formato solo. La pipeline legge, unisce, pulisce e carica. Quello che non va finisce in quarantena, con il motivo scritto.</p>
+    
+    <div class="fasi">
+      <div class="fase"><b>1</b><h3>Estrazione</h3><p>6 fonti, 18.064 righe lette.</p></div>
+      <div class="fase"><b>2</b><h3>Unione</h3><p>Un formato comune per tutte.</p></div>
+      <div class="fase"><b>3</b><h3>Pulizia</h3><p>Date e numeri sistemati.</p></div>
+      <div class="fase"><b>4</b><h3>Quarantena</h3><p>6 scarti, ognuno motivato.</p></div>
+      <div class="fase"><b>5</b><h3>Carico</h3><p>13.882 prenotazioni nel database.</p></div>
+      <div class="fase"><b>6</b><h3>Monitoraggio</h3><p>Controlli e KPI: 2.778 giorni di occupazione.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ai" tabindex="-1">
+  <div class="reveal">
+    <h2 class="blu">AI e sentiment</h2>
+    <p>Ogni recensione ha un sentiment: positivo, negativo o neutro, con i motivi estratti. Le email passano dal triage: categoria e urgenza.</p>
+    <div class="numeri">
+      <div class="numero tilt-l"><b>270/270</b><span>recensioni classificate</span></div>
+      <div class="numero tilt-r"><b>1.189</b><span>motivi estratti</span></div>
+      <div class="numero tilt-l"><b>300</b><span>testi nel triage: 270 recensioni + 30 email</span></div>
+    </div>
+    <p>Il sentiment può arrivare da tre posti, in ordine di preferenza:</p>
+    <div class="tre">
+      <div class="card tilt-l"><h3>1 · Servizio live</h3><p>Il modello vero, sullo Space Hugging Face.</p></div>
+      <div class="card tilt-r"><h3>2 · Modello locale</h3><p>Lo stesso modello, fatto girare sul tuo computer.</p></div>
+      <div class="card tilt-l"><h3>3 · File precalcolato</h3><p>Risultati già pronti su git: è quello che usa la demo, senza torch.</p></div>
+    </div>
+    <p class="note">Nota onesta: l'urgenza si decide con regole, non con un modello. La categoria arriva dal modello.</p>
+  </div>
+</section>
+
+<section id="schema" tabindex="-1">
+  <div class="reveal">
+    <h2 class="verde">Lo schema del database</h2>
+    <p>Le tabelle del data warehouse, pronte per le analisi. Ogni campo è spiegato nel dizionario dati.</p>
+        <ul class="tabelle">
+      <li class="tabella centro"><h3>strutture</h3><ul><li><span class="chiave">PK</span>id_struttura</li><li>nome, comune, area</li><li>tipo_struttura, stelle</li></ul><p class="piccolo">Il centro: tutto si collega qui.</p></li>
+      <li class="tabella"><h3>camere</h3><ul><li><span class="chiave">PK</span>id_struttura + tipologia</li><li><span class="chiave">FK</span>id_struttura → strutture</li><li>n_unita, capienza_max</li></ul></li>
+      <li class="tabella"><h3>prenotazioni</h3><ul><li><span class="chiave">PK</span>id_prenotazione</li><li><span class="chiave">FK</span>id_struttura + tipologia → camere</li><li>check_in, check_out, notti</li><li>canale, stato, importo_totale_eur</li></ul></li>
+      <li class="tabella"><h3>occupazione_giornaliera</h3><ul><li><span class="chiave">PK</span>id_struttura + data</li><li><span class="chiave">FK</span>id_struttura → strutture</li><li>camere_disponibili, camere_occupate</li><li>ricavo_camere_eur, tasso_occupazione_pct, adr_eur</li></ul></li>
+      <li class="tabella"><h3>recensioni</h3><ul><li><span class="chiave">PK</span>id_recensione</li><li><span class="chiave">FK</span>id_prenotazione → prenotazioni</li><li>voto_10, piattaforma, testo</li><li>sentiment, confidenza, metodo</li></ul></li>
+      <li class="tabella"><h3>recensioni_motivi</h3><ul><li><span class="chiave">PK</span>id_recensione + n_motivo</li><li><span class="chiave">FK</span>id_recensione → recensioni</li><li>categoria, sentiment, score</li><li>citazione</li></ul></li>
+      <li class="tabella"><h3>scarti</h3><ul><li><span class="chiave">PK</span>id</li><li>tabella, fonte, motivo</li><li>raw_record (JSONB)</li></ul><p class="piccolo">Nessuna FK: è la quarantena.</p></li>
+      <li class="tabella ai"><h3>testi_classificati</h3><ul><li><span class="chiave">PK</span>id_testo</li><li>tipo, sentiment, urgenza</li><li>categoria, confidence</li><li>classificatore, fonte</li></ul><p class="piccolo">Schema AI separato: buby_travel_ai.</p></li>
+    </ul>
+    <ul class="rel" aria-label="Relazioni tra tabelle">
+      <li>camere → strutture</li>
+      <li>prenotazioni → camere</li>
+      <li>occupazione_giornaliera → strutture</li>
+      <li>recensioni → prenotazioni</li>
+      <li>recensioni_motivi → recensioni</li>
+    </ul>
+    <p><a class="btn" href="../docs/dizionario_dati.md">Dizionario dati</a></p>
+  </div>
+</section>
+
+<section id="team" tabindex="-1">
+  <div class="reveal">
+    <h2>Due team, un repo</h2>
+    <p>DA cura dati e AI. WSA cura API e web app. Si lavora su branch e si unisce solo con una pull request.</p>
+        <div class="colonne">
+      <div class="colonna da"><h3>Team DA · dati</h3><ul><li><b>pipeline/</b> ETL Prefect + database demo</li><li><b>ai/</b> triage e Space sentiment</li><li><b>data/</b> JSONL del triage</li><li><b>pipeline/data/</b> CSV sorgente → DW</li></ul></div>
+      <div class="colonna wsa"><h3>Team WSA · web</h3><ul><li><b>backend/</b> API FastAPI + test</li><li><b>frontend/</b> interfaccia React (Control Room)</li></ul></div>
+      <div class="colonna cond"><h3>Condiviso</h3><ul><li><b>contract/</b> CONTRATTO.md + esempi JSON</li><li><b>docs/</b> dizionario dati, architettura, stato</li><li><b>README.md</b> obiettivi e regole</li></ul></div>
+    </div>
+    <p class="regola">Regola d'oro: il contratto si cambia solo insieme. Dal 30 dicembre si congela.</p>
+  </div>
+</section>
+
+<section id="scelte" tabindex="-1">
+  <div class="reveal">
+    <h2 class="blu">Le scelte</h2>
+    <p>Perché il progetto è fatto così. Ogni scelta ha un motivo pratico, non tecnico.</p>
+    <div class="scelte">
+      <div class="scelta"><h3>Dati già pronti</h3><p>La demo legge un database già pulito e caricato: in aula si mostra il risultato, non il cantiere. Niente attese, niente sorprese.</p><p class="fonte">Fonte: <a href="../docs/architettura.md">docs/architettura.md</a></p></div>
+      <div class="scelta"><h3>API in sola lettura</h3><p>Il backend legge e basta. La pipeline è l'unica che scrive nel DW, il triage scrive solo nello schema AI: è sempre chiaro chi tocca cosa.</p><p class="fonte">Fonte: <a href="../contract/CONTRATTO.md">contract/CONTRATTO.md</a></p></div>
+      <div class="scelta"><h3>Un contratto tra team</h3><p>Schema e formati decisi insieme, congelati il 30 dicembre: DA e WSA lavorano in parallelo senza aspettarsi a vicenda.</p><p class="fonte">Fonte: <a href="../contract/CONTRATTO.md">contract/CONTRATTO.md</a></p></div>
+      <div class="scelta"><h3>Il modello su uno Space HF</h3><p>Il sentiment vero gira su uno Space Hugging Face gratuito: niente GPU da pagare, niente torch da installare per chi prova.</p><p class="fonte">Fonte: <a href="../ai/README.md">ai/README.md</a></p></div>
+      <div class="scelta"><h3>Tre fonti, zero inventato</h3><p>Space live, modello locale, file precalcolato, in quest'ordine. Se un testo non è coperto si conta come mancante: la demo non finge risultati.</p><p class="fonte">Fonte: <a href="../ai/README.md">ai/README.md</a></p></div>
+      <div class="scelta"><h3>Urgenza a regole</h3><p>L'urgenza (0/1/2) la decidono parole chiave, non un modello: ogni decisione si spiega e si verifica a mano. Il modello resta su tono e categoria.</p><p class="fonte">Fonte: <a href="../ai/README.md">ai/README.md</a></p></div>
+      <div class="scelta"><h3>AI in uno schema separato</h3><p>Il triage scrive solo in buby_travel_ai, mai nel DW: si può rilanciare l'AI senza toccare i dati del contratto.</p><p class="fonte">Fonte: <a href="../ai/schema.sql">ai/schema.sql</a></p></div>
+      <div class="scelta"><h3>Branch e pull request</h3><p>Mai lavorare su master: l'altro team revisiona prima del merge. Gli errori si prendono prima e la storia del repo si legge come un diario.</p><p class="fonte">Fonte: <a href="../docs/repo.md">docs/repo.md</a></p></div>
+      <div class="scelta"><h3>Diagrammi come codice</h3><p>In docs i diagrammi sono sorgenti D2 versionati e rigenerabili. In questa vetrina sono riquadri HTML scritti a mano, per restare leggibili su ogni schermo.</p><p class="fonte">Fonte: <a href="../docs/diagrams/README.md">docs/diagrams/README.md</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="manca" tabindex="-1">
+  <div class="reveal">
+    <h2 class="rosa">Cosa manca</h2>
+    <div class="manca-grid">
+      <div class="manca tilt-l"><span class="tag">B5</span><h3>Bozze di risposta AI</h3><p>L'Inbox mostra le richieste, non genera ancora risposte.</p></div>
+      <div class="manca tilt-r"><span class="tag">B6</span><h3>Login vero</h3><p>Oggi è una demo dichiarata: account finti.</p></div>
+      <div class="manca tilt-l"><span class="tag">B7</span><h3>Previsioni di domanda</h3><p>Solo KPI descrittivi, nessun modello predittivo.</p></div>
+      <div class="manca tilt-r"><span class="tag">QA</span><h3>Set di verifica</h3><p>20 testi etichettati a mano, soglia 80%: non ancora presenti.</p></div>
+      <div class="manca tilt-l"><span class="tag">B10</span><h3>CI</h3><p>I test ci sono (19 + 28), ma si lanciano a mano.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="prova" tabindex="-1">
+  <div class="reveal">
+    <h2 class="nero">Prova tu</h2>
+    <p>Il repo è pubblico: codice, dati e documentazione.</p>
+    <p><a class="btn nero" href="https://github.com/suzukiven0m/buby-travel">Vai al repo GitHub</a></p>
+    <p>Per accendere tutto sul tuo computer (database, API e web app):</p>
+    <p><code class="cmd">./dev.sh</code></p>
+    <p>
+      <a class="btn" href="http://localhost:5173">Apri l'app</a>
+      <a class="btn" href="http://localhost:8000/docs">Apri Swagger</a>
+    </p>
+    <p class="piccolo">I link qui sopra funzionano solo se l'app è accesa con dev.sh.</p>
+    <p class="link-riga">
+      <a href="../README.md">README</a> ·
+      <a href="../contract/CONTRATTO.md">Contratto</a> ·
+      <a href="../docs/report_stato_progetto.md">Report di stato</a>
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>Buby Travel · SAL del 18 dicembre 2026 · team DA e WSA</footer>
+
+<script>
+// scrollspy: evidenzia la sezione visibile. Senza JS la pagina resta completa.
+if ('IntersectionObserver' in window) {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('target-current'); a.removeAttribute('aria-current'); });
+      var a = byId[e.target.id];
+      if (a) { a.classList.add('target-current'); a.setAttribute('aria-current', 'true'); }
+    });
+  }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+}
+</script>
+</body>
+</html>
