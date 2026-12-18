@@ -3,15 +3,15 @@ from prefect import flow
 from tasks import (
     extract_sources, merge_sources, profile_data, standardize_formats, clean_categoricals,
     handle_missing_values, handle_numeric_outliers, check_business_rules, quarantine_rejected,
-    analyze_sentiment, validate_data, load_data, log_execution, logger,
+    validate_data, load_data, log_execution, logger,
 )
 
 
 @flow(name="buby_travel_etl_multi_db")
 def buby_travel_pipeline():
     """Pipeline ETL: 6 database sorgente (uno per struttura) -> Unione -> Profiling -> Formati
-    -> Categoriche -> Mancanti -> Outlier -> Regole di business -> Quarantena -> Sentiment recensioni
-    -> Validazione -> database PostgreSQL unico (tabelle collegate da chiavi esterne)"""
+    -> Categoriche -> Mancanti -> Outlier -> Regole di business -> Quarantena -> Validazione
+    -> database PostgreSQL unico (tabelle collegate da chiavi esterne)"""
     extracted, report = 0, {}
     try:
         # ESTRAZIONE: ogni database sorgente viene letto separatamente
@@ -36,27 +36,20 @@ def buby_travel_pipeline():
         # QUARANTENA (gli scartati finiscono nella tabella 'scarti', con la fonte di provenienza)
         clean, rejected, reasons = quarantine_rejected(tables, raw)
 
-        # SENTIMENT ANALYSIS delle recensioni pulite (prima della validazione e del salvataggio)
-        clean, sentiment_info = analyze_sentiment(clean)
-
-        # VALIDAZIONE FINALE (controlla anche i risultati del sentiment)
+        # VALIDAZIONE FINALE
         valid = validate_data(clean)
 
         # CARICAMENTO nel database unico
-        result = load_data(valid, rejected, preserve=sentiment_info["preserve"])
+        result = load_data(valid, rejected)
 
-        # MONITORAGGIO: PARTIAL se qualche fonte non è stata letta o il sentiment è stato saltato
-        errori = [f"{n}: {r['errore']}" for n, r in report.items() if r["stato"] != "OK"]
-        if sentiment_info["stato"] == "saltata":
-            errori.append(f"sentiment: {sentiment_info['errore']}")
+        # MONITORAGGIO: PARTIAL se qualche fonte non è stata letta
         inserted = sum(v["inserted"] for v in result.values() if isinstance(v, dict))
         updated = sum(v["updated"] for v in result.values() if isinstance(v, dict))
         log_execution(
-            status="SUCCESS" if not errori else "PARTIAL", extracted=extracted, rejected=len(rejected),
+            status="SUCCESS" if failed == 0 else "PARTIAL", extracted=extracted, rejected=len(rejected),
             inserted=inserted, updated=updated, sources_ok=ok, sources_failed=failed,
-            errors="; ".join(errori),
-            details={"fonti": report, "sentiment": {k: v for k, v in sentiment_info.items() if k != "preserve"},
-                     "profile": profile, "rejected_by_reason": reasons, "load": result},
+            errors="; ".join(f"{n}: {r['errore']}" for n, r in report.items() if r["stato"] != "OK"),
+            details={"fonti": report, "profile": profile, "rejected_by_reason": reasons, "load": result},
         )
         return result
 
