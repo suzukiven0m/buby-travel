@@ -17,7 +17,7 @@ previsioni di domanda.
 | Pipeline dati (DA) | Gira senza modelli: 6 fonti, 18.064 righe lette, 6 scartate e motivate, 13.882 prenotazioni, 2.778 giorni di occupazione, 270 recensioni. Email e telefoni oscurati nei testi |
 | Sentiment (DA) | 270 recensioni su 270 con sentiment, 1.189 motivi estratti. Nella demo arriva dal file precalcolato su git, senza torch. Il servizio vero è lo Space `suzukiven0m/buby-sentiment` |
 | Triage AI (DA) | 300 testi classificati col sentiment reale (270 recensioni + 30 email). Riproducibile offline dai file precalcolati. Urgenza a regole, categoria dal modello |
-| API (WSA) | 21 endpoint di sola lettura, SQL parametrizzato, 18 test verdi. KPI ponderati corretti |
+| API (WSA) | 21 endpoint di sola lettura, SQL parametrizzato, 19 test verdi. KPI ponderati corretti |
 | Web app (WSA) | 4 pagine: Dashboard, Ricerca, Reputazione, Inbox. 28 test verdi. Dashboard, Ricerca e Reputazione su dati veri; Inbox legge le email reali dal triage |
 | Contratto e dizionario | Contratto concordato tra i team, dizionario dati completo campo per campo |
 
