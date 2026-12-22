@@ -4,8 +4,11 @@ Fissa tre cose: fonte completa -> "eseguita" senza preserve; fonte corta -> "par
 preserve delle colonne sentiment; testi vuoti o di soli spazi -> non contano come "senza sentiment".
 La fonte è finta ma filtra come fonte_sentiment.ottieni_risultati (t and t.strip()).
 """
+import os
+
 import pandas as pd
 
+import config
 import fonte_sentiment as fs
 import tasks
 
@@ -46,7 +49,11 @@ def main():
     _, info = analizza([float("nan")], set())
     assert info["stato"] == "nessun testo", info
 
-    print("check_sentiment: OK (eseguita / parziale+preserve / testi vuoti)")
+    # default del modello addestrato: stesso del notebook (id HF), salvo override esplicito
+    if not os.getenv("SENTIMENT_MODEL_FT"):
+        assert config.SENTIMENT_MODEL_FT == "FedeBerta/Sentiment_Model_v6", config.SENTIMENT_MODEL_FT
+
+    print("check_sentiment: OK (eseguita / parziale+preserve / testi vuoti / modello v6)")
 
 
 if __name__ == "__main__":

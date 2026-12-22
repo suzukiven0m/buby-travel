@@ -7,7 +7,7 @@ Uso (dalla root del repo):
     python ai/classifica.py            # batch completo (300 righe)
 
 Rilanciare è sicuro: upsert su id_testo, nessun duplicato. Con SENTIMENT_SERVICE_URL impostato
-il sentiment arriva dallo Space (FT v3); senza servizio né torch si usa il precalcolato committato
+il sentiment arriva dallo Space (modello v6); senza servizio né torch si usa il precalcolato committato
 (pipeline recensioni + ai/data/sentiment_precalcolato_email.json) -> riproducibile offline.
 
 Provenienza: colonna `fonte` (servizio|modello locale|precalcolato) + `classificatore`

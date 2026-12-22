@@ -2,7 +2,7 @@
 
 Il servizio sentiment (fonte_sentiment) produce sentiment e categoria, non l'urgenza:
 questa è un'euristica deterministica e documentata. Nell'UI il badge urgenza va distinto
-dal sentiment reale (categoria FT v3). Le liste keyword sono riusate da jev_client.py.
+dal sentiment reale (categoria modello v6). Le liste keyword sono riusate da jev_client.py.
 """
 
 from jev_client import RISPONDERE, URGENTE

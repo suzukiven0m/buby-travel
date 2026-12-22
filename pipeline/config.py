@@ -300,10 +300,15 @@ SENTIMENT_ENABLED = os.getenv("SENTIMENT_ENABLED", "1") not in ("0", "false", "n
 SENTIMENT_ERROR_POLICY = os.getenv("SENTIMENT_ERROR_POLICY", "skip")
 # Cartella della cache (cache_analisi.json, stessa del notebook): i testi già analizzati non si rifanno
 SENTIMENT_DIR = os.path.abspath(os.getenv("SENTIMENT_DIR", os.path.join(BASE_DIR, "risultati_sentiment")))
-# Modello addestrato (v3). Percorso relativo = rispetto alla cartella della pipeline; se manca,
-# il sentiment complessivo viene da regole + nlptown (come nel notebook)
-_FT = os.getenv("SENTIMENT_MODEL_FT", os.path.join("modelli", "sentiment_ft_v3"))
-SENTIMENT_MODEL_FT = Path(_FT) if os.path.isabs(_FT) else Path(BASE_DIR) / _FT
+# Modello addestrato (v6, su Hugging Face; default uguale al notebook). Altrimenti:
+# percorso locale (assoluto o relativo alla cartella della pipeline, es. modelli/sentiment_ft_v6_s2)
+# oppure un altro repo HF. Se manca, il sentiment viene da regole + nlptown (come nel notebook).
+_FT = os.getenv("SENTIMENT_MODEL_FT", "FedeBerta/Sentiment_Model_v6")
+if os.path.isabs(_FT) or Path(_FT).exists() or Path(BASE_DIR, _FT).exists():
+    _FT_PATH = Path(_FT) if os.path.isabs(_FT) else Path(BASE_DIR) / _FT
+    SENTIMENT_MODEL_FT = _FT_PATH
+else:
+    SENTIMENT_MODEL_FT = _FT  # id di un repo Hugging Face
 SENTIMENTI = ["positivo", "neutro", "negativo"]
 # Servizio sentiment (servizio_sentiment.py): se c'è l'indirizzo, la pipeline chiede a lui e non
 # serve torch su questa macchina. Es. http://localhost:8003

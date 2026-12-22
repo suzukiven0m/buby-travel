@@ -10,7 +10,7 @@ Interfaccia: classifica(testo) -> dict con chiavi
   sentiment, urgenza, categoria, confidence, classificatore
 
 NOTA (B4): il batch principale di classifica.py NON usa più il MockClassifier per il
-sentiment: chiama pipeline/fonte_sentiment.ottieni_risultati (sentiment reale FT v3).
+sentiment: chiama pipeline/fonte_sentiment.ottieni_risultati (sentiment reale modello v6).
 MockClassifier resta come baseline deterministica per il golden set; le sue liste
 URGENTE/RISPONDERE sono riusate da urgenza.py (l'urgenza è un layer a regole, non un modello).
 """
