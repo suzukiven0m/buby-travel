@@ -8,7 +8,7 @@ Cosa cambia rispetto al notebook:
   - la cache è la stessa del notebook (cache_analisi.json, stessa impronta): se copi in
     SENTIMENT_DIR la cache già calcolata dal notebook, quei testi non vengono rianalizzati.
 
-Regole, parole chiave, soglie e modelli sono quelli del notebook (versione in master, dopo PR #7):
+Regole, parole chiave, soglie e modelli sono quelli del notebook `ai/Sentiment_v1/sentiment_colab.ipynb`:
 per cambiarli si modifica qui E nel notebook, altrimenti l'impronta della cache diverge e i testi
 vengono rianalizzati (mai risultati vecchi: l'impronta se ne accorge da sola).
 """
@@ -60,17 +60,19 @@ MODELLO_SENTIMENT = "cardiffnlp/twitter-xlm-roberta-base-sentiment"
 # intero, perché dividendole in pezzi diventano quasi tutte "misto". Soglia scelta su campione 1+2 e online 1+2.
 MODELLO_LUNGHI = "nlptown/bert-base-multilingual-uncased-sentiment"
 SOGLIA_LUNGO = 175
-# Modello addestrato (addestra_sentiment_v3.py): la v2 (campioni_online_1-9, voto dell'ospite come etichetta)
-# riaddestrata anche con le recensioni italiane etichettate a mano (Verifiche/etichettatura_*.xlsx).
-# Decide il sentiment complessivo: positivo/neutro/negativo. Il "misto" nel sentiment complessivo NON si usa
-# (troppo pochi esempi per impararlo: la v3 ha l'uscita ma viene ignorata); resta nelle categorie.
-# Gruppo misura delle etichette a mano: v3 89% contro 79% della v2; online_10: 80% contro 79%.
-# Se la cartella non esiste il sentiment complessivo torna a regole + nlptown (come prima).
-# Su Colab: copia la cartella modelli/sentiment_ft su Drive e metti qui il suo percorso,
-# es. Path("/content/drive/MyDrive/modelli/sentiment_ft").
-MODELLO_FT = SENTIMENT_MODEL_FT  # config.py (prima: modelli/sentiment_ft_v2)
+# Modello addestrato (xlm-roberta-base, circa 1 GB): decide il sentiment complessivo positivo/neutro/negativo
+# e dà le probabilità per il voto. Versione v6: parte dalla v3 e aggiunge recensioni italiane e recensioni online
+# con voto; sui set di verifica interni è circa un punto sopra la v3.
+# Da config.py (default FedeBerta/Sentiment_Model_v6, si scarica da Hugging Face; oppure una cartella locale).
+# Se il modello non si carica il sentiment complessivo torna a regole + nlptown e il voto resta vuoto.
+MODELLO_FT = SENTIMENT_MODEL_FT
 MODELLO_ZERO_SHOT = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
 MAPPA = {"positive": "positivo", "negative": "negativo", "neutral": "neutro"}
+
+# Voto di positività da 1 a 10 (solo calcolato nei risultati: il contratto del database non ha una colonna voto):
+#   voto = 1 + 9 * (P(positivo) + 0.5 * P(neutro)), con le probabilità del modello addestrato,
+#   ammorbidite con VOTO_TEMPERATURA (come nel notebook, cella Config).
+VOTO_TEMPERATURA = 2.3
 
 
 DEVICE = 0 if torch.cuda.is_available() else -1
@@ -256,6 +258,22 @@ def voto(testo: str) -> str | None:
     return "positivo"  # 10 e lode
 
 
+def voto_da_probabilita(prob: dict | None, temperatura: float | None = None) -> float | None:
+    """Voto 1-10 dalle probabilità del modello addestrato: 1 + 9 * (P(pos) + 0.5 * P(neutro)).
+    La temperatura ammorbidisce le probabilità come se i logit fossero divisi per lei (p ** (1/T), poi somma 1)."""
+    if not prob or not all(k in prob for k in ("positivo", "neutro", "negativo")):
+        return None
+    t = VOTO_TEMPERATURA if temperatura is None else temperatura
+    p = {k: max(prob[k], 1e-12) ** (1 / t) for k in ("positivo", "neutro", "negativo")}
+    somma = sum(p.values())
+    return round(1 + 9 * (p["positivo"] + 0.5 * p["neutro"]) / somma, 1)
+
+
+def voto_recensione(prob: dict | None) -> float | None:
+    """Voto 1-10 della recensione: solo dal modello addestrato (None se manca)."""
+    return voto_da_probabilita(prob)
+
+
 def giudizio(pezzo: str) -> str | None:
     p = pezzo.lower().strip(" .!?")
     for s, pat in GIUDIZI.items():
@@ -311,7 +329,7 @@ _MODELLI_CARICATI = False
 def carica_modelli():
     """Carica i modelli Hugging Face (la prima volta li scarica: serve internet).
     Nel notebook avveniva subito; qui solo se ci sono testi nuovi da analizzare."""
-    global sentiment, zero_shot, sentiment_lunghi, USA_FT, tok_ft, mod_ft, AutoModelForSequenceClassification, AutoTokenizer, _MODELLI_CARICATI
+    global sentiment, zero_shot, sentiment_lunghi, USA_FT, tok_ft, mod_ft, _MODELLI_CARICATI
     if _MODELLI_CARICATI:
         return
     print("Modello di sentiment:", MODELLO_SENTIMENT)
@@ -326,14 +344,17 @@ def carica_modelli():
                                 truncation=True, max_length=512, device=DEVICE)
 
 
-    USA_FT = MODELLO_FT.exists()
-    if USA_FT:
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer  # pyright: ignore[reportMissingImports]
-        print("Modello addestrato per il sentiment complessivo:", MODELLO_FT)
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer  # pyright: ignore[reportMissingImports]
+
+    try:  # da Hugging Face (MODELLO_FT = "utente/repo") o da una cartella locale
         tok_ft = AutoTokenizer.from_pretrained(MODELLO_FT)
         mod_ft = AutoModelForSequenceClassification.from_pretrained(MODELLO_FT).to("cuda" if DEVICE == 0 else "cpu").eval()
-    else:
-        print(f"Modello addestrato non trovato in {MODELLO_FT}: il sentiment complessivo viene dalle regole e da nlptown")
+        USA_FT = True
+        print("Modello addestrato per il sentiment complessivo:", MODELLO_FT)
+    except OSError as errore:
+        USA_FT = False
+        print(f"Modello addestrato non caricato da {MODELLO_FT} ({errore.__class__.__name__}): "
+              "il sentiment complessivo viene dalle regole e da nlptown")
     _MODELLI_CARICATI = True
 
 
@@ -343,7 +364,7 @@ FT_MAXLEN, FT_TESTA = 256, 128  # come nell'addestramento: testi lunghi -> primi
 
 
 def punteggi_ft(testi: list[str]) -> dict:
-    """Modello addestrato sul testo intero: {testo: {positivo, neutro, negativo, misto}}. Vuoto se il modello manca."""
+    """Modello addestrato sul testo intero: {testo: {positivo, neutro, negativo}}. Vuoto se il modello manca."""
     if not USA_FT:
         return {}
     testi = [t for t in dict.fromkeys(testi) if t.strip()]
@@ -426,8 +447,10 @@ def punteggi(testi: list[str]) -> dict:
 
 def componi(testo: str, grezzi: dict, soglia: float = SOGLIA_CATEGORIA, delta: float = DELTA_SECONDA) -> dict:
     """Parte veloce: dalle regole e dai punteggi grezzi al risultato di un testo."""
+    prob_vuota = grezzi.get("ft", {}).get(testo)
     vuoto = {"sentiment": "neutro", "score": 0.0, "metodo": "vuota", "sentiment_frasi": "neutro",
-             "sentiment_testo": "neutro", "motivi": []}
+             "sentiment_testo": "neutro", "motivi": [], "prob_ft": prob_vuota,
+             "voto": voto_recensione(prob_vuota)}
     pezzi = grezzi["pezzi_testo"].get(testo, [])
     if not testo.strip() or not pezzi:
         return vuoto
@@ -455,13 +478,9 @@ def componi(testo: str, grezzi: dict, soglia: float = SOGLIA_CATEGORIA, delta: f
         if m["categoria"] != CATEGORIA_GIUDIZIO:
             per_pezzo.setdefault(m["citazione"], (m["sentiment"], m["score_sentiment"], m["categoria"]))
     segni = [s for s, _, _ in per_pezzo.values()]
-    if "positivo" in segni and "negativo" in segni:
-        s_frasi = "misto"
-    elif "positivo" in segni or "negativo" in segni:
-        s_frasi = "positivo" if "positivo" in segni else "negativo"
-    else:
-        s_frasi = "neutro"
-    usati = [sc for s, sc, _ in per_pezzo.values() if s == s_frasi or (s_frasi == "misto" and s != "neutro")]
+    n_pos, n_neg = segni.count("positivo"), segni.count("negativo")
+    s_frasi = "positivo" if n_pos > n_neg else "negativo" if n_neg > n_pos else "neutro"  # vince il segno con più pezzi
+    usati = [sc for s, sc, _ in per_pezzo.values() if s == s_frasi]
     conf_frasi = round(sum(usati) / len(usati), 3) if usati else 0.0
 
     v = voto(pulisci(testo))
@@ -469,7 +488,7 @@ def componi(testo: str, grezzi: dict, soglia: float = SOGLIA_CATEGORIA, delta: f
     g0 = giudizio(pezzi[0])
     ft = grezzi.get("ft", {}).get(testo)
     if ft:  # modello addestrato: decide lui il sentiment complessivo
-        finale = max((k for k in ft if k != "misto"), key=ft.get)  # niente misto: la classe più probabile tra le altre
+        finale = max((k for k in ft if k != "misto"), key=ft.get)  # v6 non ha "misto"; guardia per modelli v3 locali
         conf, metodo = round(ft[finale], 3), "modello addestrato"
     elif lungo:  # testo lungo: decide nlptown (le stelle citate spesso sono la categoria dell'hotel)
         finale = max(lungo, key=lungo.get)
@@ -482,12 +501,9 @@ def componi(testo: str, grezzi: dict, soglia: float = SOGLIA_CATEGORIA, delta: f
         finale, conf, metodo = "neutro", conf_frasi, "nessuna categoria"
     else:
         finale, conf, metodo = s_frasi, conf_frasi, "frasi"
-        if finale == "misto":  # niente misto nel sentiment complessivo: vince il segno con più pezzi
-            n_pos, n_neg = segni.count("positivo"), segni.count("negativo")
-            finale = "positivo" if n_pos > n_neg else "negativo" if n_neg > n_pos else "neutro"
     st = grezzi["testo"].get(testo, ("neutro", 0.0))
     return {"sentiment": finale, "score": conf, "metodo": metodo, "sentiment_frasi": s_frasi,
-            "sentiment_testo": st[0], "motivi": motivi}
+            "sentiment_testo": st[0], "motivi": motivi, "prob_ft": ft, "voto": voto_recensione(ft)}
 
 
 def analizza_tutti(testi: list[str]) -> dict:
@@ -520,31 +536,50 @@ def salva_sicuro(percorso: Path, contenuto: str) -> None:
     os.replace(tmp, percorso)
 
 
+def _modello_addestrato() -> list | None:
+    """Impronta del modello addestrato per la cache: file di una cartella locale (nome, dimensione,
+    data di modifica), oppure per un repo Hugging Face il nome e il commit scaricato (snapshots/<commit>).
+    Liste e non tuple: l'impronta salvata torna dal JSON come liste e deve risultare uguale."""
+    if isinstance(MODELLO_FT, Path):
+        if not MODELLO_FT.is_dir():
+            return None
+        return sorted([str(f.relative_to(MODELLO_FT)), f.stat().st_size, int(f.stat().st_mtime)]
+                      for f in MODELLO_FT.rglob("*") if f.is_file())
+    if _MODELLI_CARICATI and not USA_FT:
+        return None
+    try:
+        from huggingface_hub import try_to_load_from_cache  # pyright: ignore[reportMissingImports]
+        config_ft = try_to_load_from_cache(str(MODELLO_FT), "config.json")
+    except Exception:
+        return None
+    return [str(MODELLO_FT), Path(config_ft).parent.name if isinstance(config_ft, str) else None]
+
+
+def impronta_cache() -> dict:
+    """Impronta della cache: modelli, soglie, regole e modello addestrato. Deve restare IDENTICA
+    a quella del notebook (cella 3.2, formato 10) perché le due cache si possano scambiare."""
+    regole = [CONNETTIVI, VOTO.pattern, STELLE_PRIMA.pattern, STELLE_DOPO.pattern, GIUDIZI,
+              CANCELLAZIONE_NEUTRA.pattern, TIEPIDI.pattern, SARCASMO.pattern, AVVERSATIVO.pattern,
+              [(p.pattern, c) for p, c in CATEGORIE_MANO], PAROLE_CATEGORIE, PAROLE_CAMERA, PAROLE_GIUDIZIO,
+              sorted(SOLO_CON_PAROLE), CODE.pattern]
+    return {"modelli": [MODELLO_SENTIMENT, MODELLO_ZERO_SHOT, MODELLO_LUNGHI], "categorie": CATEGORIE,
+            "soglia": SOGLIA_CATEGORIA, "delta": DELTA_SECONDA, "ipotesi": IPOTESI,
+            "polare": SOGLIA_POLARE, "lungo": SOGLIA_LUNGO, "riserva": SOGLIA_RISERVA,
+            "ft_lunghezze": [FT_MAXLEN, FT_TESTA],
+            "regole": hashlib.sha256(json.dumps(regole, ensure_ascii=False).encode("utf-8")).hexdigest(),
+            "addestrato": _modello_addestrato(), "formato": 10}
+
+
 def analizza_recensioni(testi: list, log=print) -> dict:
     """{testo: risultato} per i testi dati, usando la cache del notebook (OUT_DIR/cache_analisi.json).
     I modelli vengono caricati solo se qualche testo non è in cache."""
     OUT_DIR = Path(SENTIMENT_DIR)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     testi_unici = [t for t in dict.fromkeys(testi) if t and t.strip()]
-    USA_FT_PREVISTO = MODELLO_FT.exists()   # nel notebook: USA_FT, noto dopo il caricamento
     # Cache: i testi già analizzati con gli stessi modelli, categorie, soglie e regole
     # non vengono rifatti quando rilanci la pipeline (o cambi solo i dati).
-    # L'impronta registra da sola modelli, soglie, regole (espressioni regolari) e i file del modello
-    # addestrato (nome, dimensione, data di modifica): deve restare IDENTICA a quella del notebook
-    # (cella 3.2, formato 9) perché le due cache si possano scambiare.
     FILE_CACHE = OUT_DIR / "cache_analisi.json"
-    regole = [CONNETTIVI, VOTO.pattern, STELLE_PRIMA.pattern, STELLE_DOPO.pattern, GIUDIZI,
-              CANCELLAZIONE_NEUTRA.pattern, TIEPIDI.pattern, SARCASMO.pattern, AVVERSATIVO.pattern,
-              [(p.pattern, c) for p, c in CATEGORIE_MANO], PAROLE_CATEGORIE, PAROLE_CAMERA, PAROLE_GIUDIZIO,
-              sorted(SOLO_CON_PAROLE), CODE.pattern]
-    file_ft = sorted((str(f.relative_to(MODELLO_FT)), f.stat().st_size, int(f.stat().st_mtime))
-                     for f in MODELLO_FT.rglob("*") if f.is_file()) if USA_FT_PREVISTO else None
-    impronta = {"modelli": [MODELLO_SENTIMENT, MODELLO_ZERO_SHOT, MODELLO_LUNGHI], "categorie": CATEGORIE,
-                "soglia": SOGLIA_CATEGORIA, "delta": DELTA_SECONDA, "ipotesi": IPOTESI,
-                "polare": SOGLIA_POLARE, "lungo": SOGLIA_LUNGO, "riserva": SOGLIA_RISERVA,
-                "ft_lunghezze": [FT_MAXLEN, FT_TESTA],
-                "regole": hashlib.sha256(json.dumps(regole, ensure_ascii=False).encode("utf-8")).hexdigest(),
-                "addestrato": file_ft, "formato": 9}
+    impronta = impronta_cache()
     cache = {}
     if FILE_CACHE.exists():
         try:
@@ -561,5 +596,7 @@ def analizza_recensioni(testi: list, log=print) -> dict:
         log(f"Sentiment: carico i modelli e analizzo {len(mancanti)} testi (sulla CPU può richiedere molto tempo)")
         carica_modelli()
         cache.update(analizza_tutti(mancanti))  # tutte le frasi insieme, a blocchi
-        salva_sicuro(FILE_CACHE, json.dumps({"impronta": impronta, "risultati": cache}, ensure_ascii=False))
+        # dopo il caricamento il commit HF (o USA_FT) è noto: impronta definitiva, come nel notebook
+        salva_sicuro(FILE_CACHE, json.dumps({"impronta": impronta_cache(), "risultati": cache},
+                                            ensure_ascii=False))
     return {t: cache[t] for t in testi_unici}

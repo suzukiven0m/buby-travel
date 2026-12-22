@@ -147,12 +147,13 @@ non viene cancellato. `SENTIMENT_ENABLED=0` disattiva il passo. Le recensioni
 nuove non coperte dal precalcolato si completano con `aggiorna_sentiment.py`.
 
 Cache: `risultati_sentiment/cache_analisi.json`, stessa impronta del notebook
-(formato 9). I testi già analizzati non si rifanno; cambiando modelli, soglie o
-regole la cache si ricalcola da sola. Il modello addestrato
-`modelli/sentiment_ft_v3` (~1 GB, dal Drive del team, mai su git) si copia
-preservando le date dei file (`cp -p`), perché l'impronta usa anche quelle;
-in alternativa indica il percorso con `SENTIMENT_MODEL_FT`. Senza modello FT
-il sentiment viene da regole + nlptown. Tempi: ~1 ora per 300 recensioni nuove
+(formato 10). I testi già analizzati non si rifanno; cambiando modelli, soglie o
+regole la cache si ricalcola da sola. Il modello addestrato v6
+(`FedeBerta/Sentiment_Model_v6`, ~1 GB) si scarica da Hugging Face al primo
+avvio, come nel notebook. Per una copia locale indica il percorso con
+`SENTIMENT_MODEL_FT` (cartella copiata con `cp -p`: l'impronta usa anche le
+date dei file) oppure metti l'id di un altro repo HF. Senza modello FT il
+sentiment viene da regole + nlptown. Tempi: ~1 ora per 300 recensioni nuove
 su CPU; i rilanci usano la cache.
 
 ### Runbook: sentiment completo su una macchina con RAM
@@ -171,8 +172,9 @@ pip install -r requirements.txt -r requirements-sentiment.txt
 docker run -d --name buby-postgres -e POSTGRES_PASSWORD=buby -p 5432:5432 postgres:16
 docker exec buby-postgres createdb -U postgres buby_travel
 
-mkdir -p modelli
-cp -p /percorso/Drive/sentiment_ft_v3 modelli/sentiment_ft_v3
+# opzionale: copia locale del modello addestrato v6 (~1 GB, mai su git)
+# cp -p /percorso/Drive/sentiment_ft_v6_s2 modelli/sentiment_ft_v6_s2
+# export SENTIMENT_MODEL_FT=modelli/sentiment_ft_v6_s2
 
 export DATABASE_URL="postgresql://postgres:buby@localhost:5432/buby_travel"
 python crea_database_demo.py data

@@ -1,7 +1,7 @@
 # Servizio sentiment Buby Travel come HF Space Docker (hardware cpu-basic, 16 GB).
 # Il contesto di build è il repo Space: deploy_space.py vi copia i .py da pipeline/.
-# Il FT v3 vive in un repo modello separato (suzukiven0m/buby-sentiment-ft) e viene
-# scaricato in build qui sotto. Qui NON si committano duplicati.
+# Il modello addestrato v6 (FedeBerta/Sentiment_Model_v6) viene scaricato da Hugging Face
+# in build qui sotto. Qui NON si committano duplicati.
 FROM python:3.12-slim
 
 # torch CPU wheel: evita ~2.5 GB di CUDA e il timeout di build. transformers pinned
@@ -20,10 +20,10 @@ ENV HF_HOME=/app/hf_cache \
     PYTHONUNBUFFERED=1
 
 COPY config.py sentiment.py fonte_sentiment.py servizio_sentiment.py ./
-# FT v3 dal repo modello separato (cap 1 GB sul repo Space, nessun cap sui repo modello).
-# USA_FT = MODELLO_FT.exists() -> true. Il guard fa fallire la build se il modello manca.
+# Modello addestrato v6 (xlm-roberta-base, circa 1 GB), lo stesso del notebook e della pipeline.
+# Il guard fa fallire la build se il modello manca.
 RUN python -c "from huggingface_hub import snapshot_download as d; \
-d('suzukiven0m/buby-sentiment-ft', local_dir='/app/modelli')" \
+d('FedeBerta/Sentiment_Model_v6', local_dir='/app/modelli')" \
  && test -f /app/modelli/model.safetensors
 
 # Pre-bake dei base models nell'immagine (cardiffnlp + nlptown + mDeBERTa zero-shot).
